@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>Historial de {{ est.nombres }} {{ est.apellidos }}</h1>
+<p class="aviso">Código: {{ est.codigo }}</p>
+
+<form method="get">
+  <label>Desde <input type="date" name="desde" value="{{ desde }}"></label>
+  <label>Hasta <input type="date" name="hasta" value="{{ hasta }}"></label>
+  <button>Filtrar</button>
+</form>
+
+<h2>Porcentaje de asistencia</h2>
+{% if resumen.porcentaje is none %}
+  <p>Sin clases contables en el rango seleccionado.</p>
+{% else %}
+  <p>
+    <strong>{{ resumen.porcentaje }}%</strong>
+    ({{ resumen.asistidas }} de {{ resumen.total_clases }} clases
+    {% if resumen.justificadas %}, {{ resumen.justificadas }} justificadas no contadas{% endif %})
+    {% if resumen.cumple_minimo %}<span class="bien">Cumple el mínimo ({{ umbral }}%)</span>
+    {% else %}<span class="mal">Por debajo del mínimo ({{ umbral }}%)</span>{% endif %}
+  </p>
+{% endif %}
+
+<h2>Registros</h2>
+<table>
+  <tr><th>Fecha</th><th>Estado</th><th>Observación</th></tr>
+  {% for r in registros %}
+  <tr><td>{{ r.fecha }}</td><td>{{ r.estado }}</td><td>{{ r.observacion }}</td></tr>
+  {% else %}
+  <tr><td colspan="3">Sin registros.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

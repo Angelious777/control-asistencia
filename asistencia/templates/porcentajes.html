@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>Porcentaje de asistencia</h1>
+<p class="aviso">Mínimo exigido: {{ umbral }}%. Las clases justificadas no se cuentan.</p>
+<table>
+  <tr><th>Código</th><th>Estudiante</th><th>Clases</th><th>Porcentaje</th><th>Estado</th></tr>
+  {% for f in filas %}
+  <tr>
+    <td><a href="{{ url_for('pagina_historial', codigo=f.est.codigo) }}">{{ f.est.codigo }}</a></td>
+    <td>{{ f.est.apellidos }}, {{ f.est.nombres }}</td>
+    <td>{{ f.resumen.total_clases }}</td>
+    <td>{% if f.resumen.porcentaje is none %}-{% else %}{{ f.resumen.porcentaje }}%{% endif %}</td>
+    <td>
+      {% if f.resumen.cumple_minimo is none %}-
+      {% elif f.resumen.cumple_minimo %}<span class="bien">Cumple</span>
+      {% else %}<span class="mal">En riesgo</span>{% endif %}
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5">Todavía no hay estudiantes.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

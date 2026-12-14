@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>Control de asistencia</h1>
+<p>Estudiantes registrados: <strong>{{ total_estudiantes }}</strong></p>
+<p class="aviso">
+  Horario académico (RNF2):
+  {% if en_horario %}<span class="bien">el sistema está dentro del horario académico</span>
+  {% else %}<span class="aviso">fuera del horario académico</span>{% endif %}
+  · Estado técnico: <a href="{{ url_for('salud') }}">/salud</a>
+</p>
+<ul>
+  <li><a href="{{ url_for('pagina_estudiantes') }}">Registrar y ver estudiantes</a> (RF1)</li>
+  <li><a href="{{ url_for('pagina_asistencia') }}">Registrar asistencia</a> (RF2)</li>
+  <li>Historial: desde la lista de estudiantes (RF3)</li>
+  <li><a href="{{ url_for('pagina_porcentajes') }}">Porcentaje de asistencia</a> (RF4)</li>
+</ul>
+{% endblock %}

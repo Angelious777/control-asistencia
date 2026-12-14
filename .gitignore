@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+datos/*.db
+datos/*.db-wal
+datos/*.db-shm
+datos/respaldos/
+.venv/

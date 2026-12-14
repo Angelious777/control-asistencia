@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>Estudiantes</h1>
+<form method="post">
+  <label>Código <input name="codigo" required></label>
+  <label>Nombres <input name="nombres" required></label>
+  <label>Apellidos <input name="apellidos" required></label>
+  <button>Registrar estudiante</button>
+</form>
+
+<table>
+  <tr><th>Código</th><th>Apellidos</th><th>Nombres</th><th></th></tr>
+  {% for e in lista %}
+  <tr>
+    <td>{{ e.codigo }}</td><td>{{ e.apellidos }}</td><td>{{ e.nombres }}</td>
+    <td><a href="{{ url_for('pagina_historial', codigo=e.codigo) }}">Ver historial</a></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="4">Todavía no hay estudiantes.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

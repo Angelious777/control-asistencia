@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>Registrar asistencia</h1>
+<form method="post">
+  <label>Estudiante
+    <select name="codigo" required>
+      <option value="">-- seleccione --</option>
+      {% for e in lista %}<option value="{{ e.codigo }}">{{ e.codigo }} - {{ e.apellidos }}, {{ e.nombres }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Fecha <input type="date" name="fecha" value="{{ hoy }}" max="{{ hoy }}" required></label>
+  <label>Estado
+    <select name="estado" required>
+      {% for s in estados %}<option>{{ s }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Observación (opcional) <input name="observacion" maxlength="200"></label>
+  <label><input type="checkbox" name="sobrescribir"> Sobrescribir si ya existe un registro ese día</label>
+  <button>Guardar</button>
+</form>
+{% endblock %}
