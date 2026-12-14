@@ -27,7 +27,13 @@ porcentaje de asistencia. Hecho con Python, Flask y SQLite.
 | RNF1 | Integridad de datos                                 |
 | RNF2 | Disponibilidad durante horas académicas             |
 | RNF3 | Validación y robustez de datos de entrada           |
-| RNF4 | Usabilidad de los formularios                       |
+| REQ-USAB1 | Usabilidad de los formularios                  |
+| REQ-DOM1 | Unicidad de asistencia                          |
+| REQ-DOM2 | Estados permitidos de asistencia                 |
+| REQ-DOM3 | Tardanza equivale al 50 %                         |
+| REQ-DOM4 | Mínimo de asistencia del 80 %                     |
+| REQ-DOM5 | Edad entre 14 y 100 años                          |
+| REQ-DOM6 | CI y complemento diferenciados y únicos           |
 
 El detalle de cada uno (criterios, reglas de validación y dónde se implementa) está en
 [`docs/REQUISITOS.md`](docs/REQUISITOS.md).
@@ -97,7 +103,7 @@ control-asistencia/
 │   ├── requisitos.py            lista que muestra la página /requisitos
 │   ├── disponibilidad.py        horario académico y salud            (RNF2)
 │   ├── web.py                   rutas de la interfaz web
-│   └── templates/               páginas HTML                         (RNF4)
+│   └── templates/               páginas HTML                         (REQ-USAB1)
 ├── scripts/
 │   ├── cargar_demo.py           datos de ejemplo
 │   └── respaldo.py              copia de seguridad de la base de datos
@@ -135,5 +141,5 @@ Conviene programarla fuera del horario académico.
 
 ## Documentación
 
-- [`docs/REQUISITOS.md`](docs/REQUISITOS.md): requisitos funcionales y no funcionales, reglas de validación por campo, supuestos e historial de cambios.
+- [`docs/REQUISITOS.md`](docs/REQUISITOS.md): requisitos funcionales, no funcionales, de usabilidad y dominio; matriz de trazabilidad, reglas de validación por campo e historial de cambios.
 - [`docs/MODULOS_MCCABE.md`](docs/MODULOS_MCCABE.md): módulos para el análisis de complejidad ciclomática y cómo medirlos.

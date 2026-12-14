@@ -7,7 +7,8 @@ Para agregar o cambiar un requisito: editar esta lista y también docs/REQUISITO
 FUNCIONALES = [
     {"id": "RF1", "nombre": "Registrar estudiantes",
      "descripcion": "Guarda código, nombres, apellidos, CI (con complemento opcional) y fecha de "
-                    "nacimiento; correo y teléfono son opcionales. Código y CI no se repiten."},
+                    "nacimiento; correo y teléfono son opcionales. No se repiten el código ni la "
+                    "combinación CI + complemento."},
     {"id": "RF2", "nombre": "Registrar asistencia",
      "descripcion": "Registra PRESENTE, TARDANZA, AUSENTE o JUSTIFICADO de un estudiante en una fecha "
                     "válida (día académico, no futura). Un solo registro por estudiante y fecha."},
@@ -32,7 +33,29 @@ NO_FUNCIONALES = [
     {"id": "RNF3", "nombre": "Validación y robustez de datos de entrada",
      "descripcion": "Ningún dato incorrecto entra al sistema: todo se valida en el servidor y los "
                     "errores se explican con mensajes claros."},
-    {"id": "RNF4", "nombre": "Usabilidad de los formularios",
-     "descripcion": "Cada campo muestra un ejemplo de formato y una ayuda corta; los formularios "
-                    "conservan lo escrito si hay un error; registrar y consultar están en páginas separadas."},
+]
+
+USABILIDAD = [
+    {"id": "REQ-USAB1", "nombre": "Usabilidad de los formularios",
+     "descripcion": "Los formularios muestran ejemplos y ayudas, avisan de errores de formato y "
+                    "conservan los valores ingresados cuando el servidor rechaza el envío. El "
+                    "registro, consulta y modificación usan páginas y operaciones diferenciadas."},
+]
+
+DOMINIO = [
+    {"id": "REQ-DOM1", "nombre": "Unicidad de asistencia",
+     "descripcion": "Como máximo existe una asistencia por estudiante y fecha; sobrescribir actualiza "
+                    "el registro existente."},
+    {"id": "REQ-DOM2", "nombre": "Estados de asistencia",
+     "descripcion": "Solo se permiten PRESENTE, TARDANZA, AUSENTE y JUSTIFICADO en interfaz, lógica "
+                    "y persistencia."},
+    {"id": "REQ-DOM3", "nombre": "Valor de tardanza",
+     "descripcion": "Una TARDANZA aporta 0.5 asistencias completas al cálculo."},
+    {"id": "REQ-DOM4", "nombre": "Porcentaje mínimo de asistencia",
+     "descripcion": "El mínimo para cumplir es 80 %."},
+    {"id": "REQ-DOM5", "nombre": "Rango de edad",
+     "descripcion": "La edad cumplida debe estar entre 14 y 100 años, inclusive, según la fecha de "
+                    "nacimiento y la fecha actual."},
+    {"id": "REQ-DOM6", "nombre": "Identificación del estudiante",
+     "descripcion": "CI y complemento son campos diferenciados; la combinación no se repite."},
 ]

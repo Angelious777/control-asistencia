@@ -171,7 +171,9 @@ def create_app(db_path=None):
     def pagina_requisitos():
         return render_template("requisitos.html",
                                funcionales=requisitos.FUNCIONALES,
-                               no_funcionales=requisitos.NO_FUNCIONALES)
+                               no_funcionales=requisitos.NO_FUNCIONALES,
+                               usabilidad=requisitos.USABILIDAD,
+                               dominio=requisitos.DOMINIO)
 
     # ---------- RNF2: salud del sistema ----------
     @app.route("/salud")

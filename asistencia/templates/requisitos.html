@@ -18,5 +18,21 @@
   {% endfor %}
 </table>
 
+<h2>Usabilidad</h2>
+<table>
+  <tr><th>ID</th><th>Requisito</th><th>Descripción</th></tr>
+  {% for r in usabilidad %}
+  <tr><td><strong>{{ r.id }}</strong></td><td>{{ r.nombre }}</td><td>{{ r.descripcion }}</td></tr>
+  {% endfor %}
+</table>
+
+<h2>Dominio</h2>
+<table>
+  <tr><th>ID</th><th>Requisito</th><th>Descripción</th></tr>
+  {% for r in dominio %}
+  <tr><td><strong>{{ r.id }}</strong></td><td>{{ r.nombre }}</td><td>{{ r.descripcion }}</td></tr>
+  {% endfor %}
+</table>
+
 <p class="aviso">Detalle completo y reglas de validación: <code>docs/REQUISITOS.md</code>.</p>
 {% endblock %}

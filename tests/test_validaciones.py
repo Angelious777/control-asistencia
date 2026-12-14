@@ -1,4 +1,4 @@
-"""Pruebas de las validaciones de entrada (RNF3, RNF4). No son pruebas McCabe."""
+"""Pruebas de validaciones de entrada y usabilidad (RNF3, REQ-USAB1)."""
 import os
 import tempfile
 import unittest
@@ -68,6 +68,15 @@ class TestEstudianteValidaciones(unittest.TestCase):
                      "1900-01-01",   # mayor de 100
                      "abcd-ef-gh", "20040517", None):
             self.assertRechaza(fecha_nacimiento=mala)
+
+    def test_limites_inclusivos_de_edad(self):
+        alta(self.conn, codigo="E040", ci="3333333", fecha_nacimiento="2012-12-11")
+        alta(self.conn, codigo="E041", ci="3333334", fecha_nacimiento="1926-12-11")
+        for codigo, ci, nacimiento in (
+            ("E042", "3333335", "2012-12-12"),  # todavía no cumple 14
+            ("E043", "3333336", "1925-12-11"),  # ya cumplió 101
+        ):
+            self.assertRechaza(codigo=codigo, ci=ci, fecha_nacimiento=nacimiento)
 
     def test_correo_y_telefono_opcionales(self):
         for malo in ("ana@", "ana.correo.com", "@correo.com", "ana@correo"):
@@ -231,7 +240,9 @@ class TestPaginasSeparadas(unittest.TestCase):
 
     def test_pagina_requisitos(self):
         html = self.cli.get("/requisitos").get_data(as_text=True)
-        for id_ in ("RF1", "RF5", "RNF1", "RNF4"):
+        for id_ in ("RF1", "RF5", "RNF1", "RNF3", "REQ-USAB1",
+                    "REQ-DOM1", "REQ-DOM2", "REQ-DOM3", "REQ-DOM4",
+                    "REQ-DOM5", "REQ-DOM6"):
             self.assertIn(id_, html)
 
 

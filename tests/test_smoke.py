@@ -66,6 +66,18 @@ class TestRF2(BaseConBD):
             self.marcar("2026-12-10", "AUSENTE")
         r = self.marcar("2026-12-10", "AUSENTE", sobrescribir=True)
         self.assertEqual(r["accion"], "actualizada")
+        total = self.conn.execute(
+            "SELECT count(*) FROM asistencias WHERE estudiante_id = 1 AND fecha = '2026-12-10'"
+        ).fetchone()[0]
+        self.assertEqual(total, 1)
+
+    def test_base_rechaza_asistencia_duplicada(self):
+        self.marcar("2026-12-10", "PRESENTE")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.conn.execute(
+                "INSERT INTO asistencias (estudiante_id, fecha, estado) "
+                "VALUES (1, '2026-12-10', 'AUSENTE')"
+            )
 
 
 class TestRF3(BaseConBD):
@@ -97,6 +109,15 @@ class TestRF4(BaseConBD):
     def test_sin_clases(self):
         r = calculo_porcentaje.calcular_porcentaje_desde_estados(["JUSTIFICADO"])
         self.assertIsNone(r["porcentaje"])
+
+    def test_umbral_del_80_por_ciento_inclusive(self):
+        cumple = calculo_porcentaje.calcular_porcentaje_desde_estados(
+            ["PRESENTE", "PRESENTE", "PRESENTE", "PRESENTE", "AUSENTE"])
+        no_cumple = calculo_porcentaje.calcular_porcentaje_desde_estados(
+            ["PRESENTE", "PRESENTE", "PRESENTE", "AUSENTE", "AUSENTE"])
+        self.assertEqual(cumple["porcentaje"], 80.0)
+        self.assertTrue(cumple["cumple_minimo"])
+        self.assertFalse(no_cumple["cumple_minimo"])
 
     def test_desde_base_de_datos(self):
         self.marcar("2026-12-01", "PRESENTE")
