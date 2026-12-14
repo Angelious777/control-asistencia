@@ -1,6 +1,6 @@
 # Sistema de control de asistencia
 
-Proyecto de la materia de Ingeniería de Software (versión 1.1).
+Proyecto de la materia de Ingeniería de Software (versión 1.2).
 Permite registrar estudiantes, tomar asistencia, consultar el historial y calcular el
 porcentaje de asistencia. Hecho con Python, Flask y SQLite.
 
@@ -59,14 +59,16 @@ Abre <http://localhost:5000> en el navegador.
 
 | Ruta                           | Qué hace                                  | Req.     |
 |--------------------------------|-------------------------------------------|----------|
-| `/estudiantes`                 | Registrar y listar estudiantes            | RF1      |
+| `/estudiantes`                 | Lista de estudiantes (con botón de registro) | —     |
+| `/estudiantes/nuevo`           | Registrar un estudiante                   | RF1      |
 | `/estudiantes/<codigo>/editar` | Corregir datos de un estudiante           | RF5      |
 | `/asistencia`                  | Registrar asistencia                      | RF2      |
 | `/historial/<codigo>`          | Historial, filtro por fechas y porcentaje | RF3, RF4 |
 | `/porcentajes`                 | Porcentaje de todos los estudiantes       | RF4      |
+| `/requisitos`                  | Requisitos del sistema                    | —        |
 | `/salud`                       | Estado del sistema (JSON)                 | RNF2     |
 
-Si tienes una base de datos de la versión 1.0, se actualiza sola al iniciar.
+Si tienes una base de datos de una versión anterior, se actualiza sola al iniciar.
 
 ## Pruebas
 
@@ -92,6 +94,7 @@ control-asistencia/
 │   ├── registro_asistencia.py   registrar asistencia                 (RF2)  ← módulo McCabe 1
 │   ├── historial.py             consultar historial                  (RF3)
 │   ├── calculo_porcentaje.py    calcular porcentaje                  (RF4)  ← módulo McCabe 2
+│   ├── requisitos.py            lista que muestra la página /requisitos
 │   ├── disponibilidad.py        horario académico y salud            (RNF2)
 │   ├── web.py                   rutas de la interfaz web
 │   └── templates/               páginas HTML                         (RNF4)

@@ -14,6 +14,11 @@
     th, td { border-bottom: 1px solid #ddd; padding: 6px 8px; text-align: left; }
     th { background: #eef1f5; }
     .campo { margin-top: 10px; }
+    .fila { display: flex; gap: 16px; flex-wrap: wrap; }
+    .fila .campo { flex: 1 1 160px; max-width: 360px; }
+    .barra { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    a.boton { background: #1f3a5f; color: #fff; padding: 8px 16px; border-radius: 4px; text-decoration: none; }
+    a.boton:hover { background: #2c5282; }
     label { display: block; font-weight: 600; }
     label.check { margin-top: 12px; font-weight: 400; }
     input, select { padding: 6px; width: 100%; max-width: 360px; box-sizing: border-box; }
@@ -34,8 +39,10 @@
   <nav>
     <a href="{{ url_for('inicio') }}">Inicio</a>
     <a href="{{ url_for('pagina_estudiantes') }}">Estudiantes</a>
+    <a href="{{ url_for('pagina_nuevo_estudiante') }}">Registrar estudiante</a>
     <a href="{{ url_for('pagina_asistencia') }}">Registrar asistencia</a>
     <a href="{{ url_for('pagina_porcentajes') }}">Porcentajes</a>
+    <a href="{{ url_for('pagina_requisitos') }}">Requisitos</a>
   </nav>
   <main>
     {% with mensajes = get_flashed_messages(with_categories=true) %}

@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% block contenido %}
-<h1>Estudiantes</h1>
-{% set editando = False %}{% set boton = "Registrar estudiante" %}
-{% include "_form_estudiante.html" %}
+<div class="barra">
+  <h1>Estudiantes</h1>
+  <a class="boton" href="{{ url_for('pagina_nuevo_estudiante') }}">+ Registrar estudiante</a>
+</div>
 
 <table>
   <tr><th>Código</th><th>Apellidos y nombres</th><th>CI</th><th>Nacimiento</th><th></th></tr>
@@ -10,7 +11,7 @@
   <tr>
     <td>{{ e.codigo }}</td>
     <td>{{ e.apellidos }}, {{ e.nombres }}</td>
-    <td>{{ e.ci or "-" }}</td>
+    <td>{{ e|ci_completo }}</td>
     <td>{{ e.fecha_nacimiento or "-" }}</td>
     <td>
       <a href="{{ url_for('pagina_historial', codigo=e.codigo) }}">Historial</a> ·
@@ -18,7 +19,7 @@
     </td>
   </tr>
   {% else %}
-  <tr><td colspan="5">Todavía no hay estudiantes.</td></tr>
+  <tr><td colspan="5">Todavía no hay estudiantes. Usa el botón "Registrar estudiante".</td></tr>
   {% endfor %}
 </table>
 {% endblock %}

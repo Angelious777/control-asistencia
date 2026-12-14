@@ -3,7 +3,7 @@
 {% block contenido %}
 <h1>Historial de {{ est.nombres }} {{ est.apellidos }}</h1>
 <p class="aviso">
-  Código: {{ est.codigo }} · CI: {{ est.ci or "-" }} · Nacimiento: {{ est.fecha_nacimiento or "-" }}
+  Código: {{ est.codigo }} · CI: {{ est|ci_completo }} · Nacimiento: {{ est.fecha_nacimiento or "-" }}
   {% if est.correo %} · {{ est.correo }}{% endif %}{% if est.telefono %} · Tel. {{ est.telefono }}{% endif %}
   · <a href="{{ url_for('pagina_editar_estudiante', codigo=est.codigo) }}">Editar datos</a>
 </p>

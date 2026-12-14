@@ -136,7 +136,7 @@ class TestWebFlujo(unittest.TestCase):
     def test_flujo_completo(self):
         with tempfile.TemporaryDirectory() as tmp:
             cli = create_app(os.path.join(tmp, "t.db")).test_client()
-            cli.post("/estudiantes", data={"codigo": "E01", "nombres": "Ana", "apellidos": "Paz",
+            cli.post("/estudiantes/nuevo", data={"codigo": "E01", "nombres": "Ana", "apellidos": "Paz",
                                            "ci": "1234567", "fecha_nacimiento": "2004-05-17"})
             cli.post("/asistencia", data={"codigo": "E01", "fecha": "2026-01-05", "estado": "PRESENTE"})
             self.assertEqual(cli.get("/historial/E01").status_code, 200)

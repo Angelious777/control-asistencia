@@ -41,10 +41,26 @@ class TestEstudianteValidaciones(unittest.TestCase):
             self.assertRechaza(codigo=malo)
 
     def test_ci(self):
-        for malo in ("", "123", "12345678901", "ABC1234", "1234567-", "1234567-123", "12.34567"):
+        for malo in ("", "123", "1234567890", "ABC1234", "1234567-1A", "1234567-", "12.34567"):
             self.assertRechaza(ci=malo)
-        alta(self.conn, codigo="E020", ci="1234568-1a")
-        self.assertEqual(estudiantes.obtener_por_codigo(self.conn, "E020")["ci"], "1234568-1A")
+        alta(self.conn, codigo="E020", ci="1234568")
+        self.assertEqual(estudiantes.obtener_por_codigo(self.conn, "E020")["ci"], "1234568")
+
+    def test_complemento_opcional_y_separado(self):
+        for malo in ("ABC", "1-A", "1A2", "!", "-1A"):
+            self.assertRechaza(complemento=malo)
+        alta(self.conn, codigo="E021", ci="1234569", complemento="1a")
+        fila = estudiantes.obtener_por_codigo(self.conn, "E021")
+        self.assertEqual((fila["ci"], fila["complemento"]), ("1234569", "1A"))
+        self.assertEqual(estudiantes.ci_completo(fila), "1234569-1A")
+        sin = alta(self.conn, codigo="E022", ci="1234570")
+        self.assertEqual(sin["complemento"], "")
+        self.assertEqual(estudiantes.ci_completo(estudiantes.obtener_por_codigo(self.conn, "E022")), "1234570")
+
+    def test_mismo_ci_con_distinto_complemento(self):
+        alta(self.conn, codigo="E023", ci="5555555", complemento="1A")
+        alta(self.conn, codigo="E024", ci="5555555", complemento="1B")      # permitido
+        self.assertRechaza(codigo="E025", ci="5555555", complemento="1a")   # mismo CI + complemento
 
     def test_fecha_nacimiento(self):
         for mala in ("", "17/05/2004", "2004-5-17", "2004-02-30", "2026-12-12",  # futura
@@ -64,7 +80,7 @@ class TestEstudianteValidaciones(unittest.TestCase):
 
     def test_ci_y_codigo_unicos(self):
         alta(self.conn)
-        self.assertRechaza(codigo="E002")           # mismo CI
+        self.assertRechaza(codigo="E002")           # mismo CI (sin complemento)
         self.assertRechaza(ci="7654321")            # mismo código
 
     def test_actualizar(self):
@@ -148,21 +164,21 @@ class TestWebValidaciones(unittest.TestCase):
         return d
 
     def test_rechaza_y_conserva_lo_escrito(self):
-        r = self.cli.post("/estudiantes", data=self.datos(nombres="Ana123"))
+        r = self.cli.post("/estudiantes/nuevo", data=self.datos(nombres="Ana123"))
         self.assertEqual(r.status_code, 400)
         html = r.get_data(as_text=True)
         self.assertIn("Nombres: solo puede tener letras", html)
         self.assertIn('value="Paz"', html)            # no pierde lo que escribió
 
     def test_ejemplos_de_formato_en_formularios(self):
-        html = self.cli.get("/estudiantes").get_data(as_text=True)
-        for ejemplo in ("Ej: E001", "Ej: María José", "Ej: 1234567 o 1234567-1A",
+        html = self.cli.get("/estudiantes/nuevo").get_data(as_text=True)
+        for ejemplo in ("Ej: E001", "Ej: María José", "Ej: 1234567", "Ej: 1A",
                         "Ej: 71234567", "Ej: ana@correo.com"):
             self.assertIn(ejemplo, html)
         self.assertIn("Ej: 2004-05-17", html)
 
     def test_alta_edicion_y_filtro_invalido(self):
-        self.assertEqual(self.cli.post("/estudiantes", data=self.datos()).status_code, 302)
+        self.assertEqual(self.cli.post("/estudiantes/nuevo", data=self.datos()).status_code, 302)
         self.assertEqual(self.cli.get("/estudiantes/E1X/editar").status_code, 200)
         r = self.cli.post("/estudiantes/E1X/editar", data=self.datos(nombres="Ana María"))
         self.assertEqual(r.status_code, 302)
@@ -173,7 +189,7 @@ class TestWebValidaciones(unittest.TestCase):
         self.assertIn("&#39;Desde&#39; no puede ser posterior a &#39;Hasta&#39;", r.get_data(as_text=True))
 
     def test_asistencia_domingo_rechazada(self):
-        self.cli.post("/estudiantes", data=self.datos())
+        self.cli.post("/estudiantes/nuevo", data=self.datos())
         r = self.cli.post("/asistencia", data={"codigo": "E1X", "fecha": "2026-12-06",
                                                 "estado": "PRESENTE"})
         self.assertEqual(r.status_code, 400)
@@ -184,7 +200,58 @@ class TestWebValidaciones(unittest.TestCase):
         self.assertEqual(self.cli.get("/historial/NOPE").status_code, 302)
 
 
+class TestPaginasSeparadas(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.cli = create_app(os.path.join(self.tmp.name, "t.db")).test_client()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_lista_tiene_boton_y_no_formulario(self):
+        html = self.cli.get("/estudiantes").get_data(as_text=True)
+        self.assertIn('href="/estudiantes/nuevo"', html)
+        self.assertNotIn("<form", html)
+
+    def test_navegacion_en_todas_las_paginas(self):
+        for ruta in ("/", "/estudiantes", "/estudiantes/nuevo", "/asistencia", "/porcentajes", "/requisitos"):
+            html = self.cli.get(ruta).get_data(as_text=True)
+            for enlace in ("/estudiantes/nuevo", "/asistencia", "/requisitos"):
+                self.assertIn(f'href="{enlace}"', html, msg=ruta)
+
+    def test_ci_y_complemento_se_ven_juntos(self):
+        datos = {"codigo": "E1X", "nombres": "Ana", "apellidos": "Paz", "ci": "1234567",
+                 "complemento": "1a", "fecha_nacimiento": "2004-05-17"}
+        self.assertEqual(self.cli.post("/estudiantes/nuevo", data=datos).status_code, 302)
+        self.assertIn("1234567-1A", self.cli.get("/estudiantes").get_data(as_text=True))
+        self.assertIn("1234567-1A", self.cli.get("/historial/E1X").get_data(as_text=True))
+        # en el formulario de edición siguen en campos separados
+        editar = self.cli.get("/estudiantes/E1X/editar").get_data(as_text=True)
+        self.assertIn('name="complemento" type="text" value="1A"', editar)
+
+    def test_pagina_requisitos(self):
+        html = self.cli.get("/requisitos").get_data(as_text=True)
+        for id_ in ("RF1", "RF5", "RNF1", "RNF4"):
+            self.assertIn(id_, html)
+
+
 class TestMigracion(unittest.TestCase):
+    def test_ci_con_guion_de_la_version_1_1_se_separa(self):
+        import sqlite3
+        conn = sqlite3.connect(":memory:")
+        conn.row_factory = sqlite3.Row
+        conn.execute("CREATE TABLE estudiantes (id INTEGER PRIMARY KEY AUTOINCREMENT, codigo TEXT NOT NULL UNIQUE,"
+                     " nombres TEXT NOT NULL, apellidos TEXT NOT NULL, ci TEXT UNIQUE, fecha_nacimiento TEXT,"
+                     " correo TEXT, telefono TEXT, creado_en TEXT DEFAULT '')")
+        conn.execute("INSERT INTO estudiantes (codigo, nombres, apellidos, ci) VALUES ('E001', 'Ana', 'Paz', '1234567-1A')")
+        conn.execute("INSERT INTO estudiantes (codigo, nombres, apellidos, ci) VALUES ('E002', 'Luis', 'Paz', '7654321')")
+        db.inicializar(conn)
+        db.inicializar(conn)  # repetir no debe romper nada
+        a = estudiantes.obtener_por_codigo(conn, "E001")
+        b = estudiantes.obtener_por_codigo(conn, "E002")
+        self.assertEqual((a["ci"], a["complemento"]), ("1234567", "1A"))
+        self.assertEqual((b["ci"], b["complemento"]), ("7654321", ""))
+
     def test_base_antigua_recibe_columnas_nuevas(self):
         import sqlite3
         conn = sqlite3.connect(":memory:")

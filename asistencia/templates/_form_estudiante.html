@@ -11,9 +11,12 @@
   {{ campo("apellidos", "Apellidos", "Mamani Quispe", "Solo letras (sin números), 2 a 50 caracteres.",
            valor=v.get("apellidos", ""), patron=pat.nombre, minlen=lim.LARGO_NOMBRE[0],
            maxlen=lim.LARGO_NOMBRE[1]) }}
-  {{ campo("ci", "Carnet de identidad (CI)", "1234567 o 1234567-1A",
-           "6 a 9 dígitos, con complemento si lo tiene.",
-           valor=v.get("ci", ""), patron=pat.ci, maxlen=12) }}
+  <div class="fila">
+    {{ campo("ci", "Carnet de identidad (CI)", "1234567", "6 a 9 dígitos, solo números.",
+             valor=v.get("ci", ""), patron=pat.ci, minlen=6, maxlen=9) }}
+    {{ campo("complemento", "Complemento", "1A", "Si su CI lo tiene (sin guion).",
+             valor=v.get("complemento", ""), requerido=False, patron=pat.complemento, maxlen=2) }}
+  </div>
   {{ campo("fecha_nacimiento", "Fecha de nacimiento", "2004-05-17",
            "Formato AAAA-MM-DD. Edad entre " ~ lim.EDAD_MINIMA ~ " y " ~ lim.EDAD_MAXIMA ~ " años.",
            tipo="date", valor=v.get("fecha_nacimiento", ""),

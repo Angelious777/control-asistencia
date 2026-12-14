@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>Registrar estudiante</h1>
+{% set editando = False %}{% set boton = "Registrar estudiante" %}
+{% include "_form_estudiante.html" %}
+<p><a href="{{ url_for('pagina_estudiantes') }}">← Volver a la lista de estudiantes</a></p>
+{% endblock %}

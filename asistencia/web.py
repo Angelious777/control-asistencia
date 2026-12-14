@@ -7,11 +7,11 @@ from datetime import date
 from flask import Flask, flash, g, jsonify, redirect, render_template, request, url_for
 
 from . import (calculo_porcentaje, config, db, disponibilidad, estudiantes,
-               historial, registro_asistencia, validaciones)
+               historial, registro_asistencia, requisitos, validaciones)
 from .errores import ErrorNoEncontrado, ErrorValidacion
 
-CAMPOS_ESTUDIANTE = ("codigo", "nombres", "apellidos", "ci", "fecha_nacimiento",
-                     "correo", "telefono")
+CAMPOS_ESTUDIANTE = ("codigo", "nombres", "apellidos", "ci", "complemento",
+                     "fecha_nacimiento", "correo", "telefono")
 
 
 def _valores_formulario(campos):
@@ -24,6 +24,8 @@ def create_app(db_path=None):
     app.config["SECRET_KEY"] = os.environ.get("ASISTENCIA_SECRET", "cambiar-en-produccion")
     app.config["DB_PATH"] = db_path or config.DB_PATH
     app.config["MAX_CONTENT_LENGTH"] = 64 * 1024  # rechaza envíos enormes
+
+    app.add_template_filter(estudiantes.ci_completo, "ci_completo")  # {{ est|ci_completo }}
 
     with closing(db.conectar(app.config["DB_PATH"])) as conn:
         db.inicializar(conn)
@@ -63,9 +65,15 @@ def create_app(db_path=None):
         total = len(estudiantes.listar_estudiantes(get_conn()))
         return render_template("inicio.html", total_estudiantes=total)
 
-    # ---------- RF1: estudiantes ----------
-    @app.route("/estudiantes", methods=["GET", "POST"])
+    # ---------- Lista de estudiantes ----------
+    @app.route("/estudiantes")
     def pagina_estudiantes():
+        return render_template("estudiantes.html",
+                               lista=estudiantes.listar_estudiantes(get_conn()))
+
+    # ---------- RF1: registrar estudiante ----------
+    @app.route("/estudiantes/nuevo", methods=["GET", "POST"])
+    def pagina_nuevo_estudiante():
         conn = get_conn()
         valores = {}
         codigo_http = 200
@@ -78,9 +86,7 @@ def create_app(db_path=None):
             except ErrorValidacion as e:
                 flash(str(e), "error")
                 codigo_http = 400  # se vuelve a mostrar el formulario con lo escrito
-        return render_template("estudiantes.html",
-                               lista=estudiantes.listar_estudiantes(conn),
-                               v=valores), codigo_http
+        return render_template("nuevo_estudiante.html", v=valores), codigo_http
 
     # ---------- RF5: editar estudiante ----------
     @app.route("/estudiantes/<codigo>/editar", methods=["GET", "POST"])
@@ -159,6 +165,13 @@ def create_app(db_path=None):
             resumen = calculo_porcentaje.calcular_porcentaje(conn, est["codigo"])
             filas.append({"est": est, "resumen": resumen})
         return render_template("porcentajes.html", filas=filas)
+
+    # ---------- Requisitos del sistema ----------
+    @app.route("/requisitos")
+    def pagina_requisitos():
+        return render_template("requisitos.html",
+                               funcionales=requisitos.FUNCIONALES,
+                               no_funcionales=requisitos.NO_FUNCIONALES)
 
     # ---------- RNF2: salud del sistema ----------
     @app.route("/salud")

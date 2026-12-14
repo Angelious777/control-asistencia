@@ -19,7 +19,8 @@ from .errores import ErrorValidacion
 _LETRAS = "A-Za-zÀ-ÖØ-öø-ÿ"
 RE_NOMBRE = re.compile(rf"^[{_LETRAS}]+(?:[ '\-][{_LETRAS}]+)*$")
 RE_CODIGO = re.compile(r"^[A-Z0-9][A-Z0-9\-]*$")
-RE_CI = re.compile(r"^\d{6,9}(?:-[0-9A-Z]{1,2})?$")
+RE_CI = re.compile(r"^\d{6,9}$")
+RE_COMPLEMENTO = re.compile(r"^[0-9A-Z]{1,2}$")
 RE_FECHA = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 RE_CORREO = re.compile(r"^[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}$")
 RE_TELEFONO = re.compile(r"^\d{7,8}$")
@@ -28,7 +29,8 @@ RE_TELEFONO = re.compile(r"^\d{7,8}$")
 PATRONES_HTML = {
     "nombre": rf"[{_LETRAS}]+([ '\-][{_LETRAS}]+)*",
     "codigo": r"[A-Za-z0-9][A-Za-z0-9\-]*",
-    "ci": r"[0-9]{6,9}(-[0-9A-Za-z]{1,2})?",
+    "ci": r"[0-9]{6,9}",
+    "complemento": r"[0-9A-Za-z]{1,2}",
     "telefono": r"[0-9]{7,8}",
 }
 
@@ -95,11 +97,21 @@ def validar_codigo(valor):
 
 
 def validar_ci(valor):
-    texto = _como_texto(valor, "CI").upper().replace(" ", "")
+    texto = _como_texto(valor, "CI").replace(" ", "")
     if not texto:
         raise ErrorValidacion("CI: es obligatorio.")
     if not RE_CI.match(texto):
-        raise ErrorValidacion("CI: debe tener 6 a 9 dígitos y, si corresponde, complemento (ej: 1234567 o 1234567-1A).")
+        raise ErrorValidacion("CI: debe tener de 6 a 9 dígitos, solo números (el complemento va en su propio campo).")
+    return texto
+
+
+def validar_complemento(valor):
+    """Opcional. Complemento del CI (ej: 1A), sin guion."""
+    texto = _como_texto(valor, "Complemento").upper().replace(" ", "")
+    if not texto:
+        return ""
+    if not RE_COMPLEMENTO.match(texto):
+        raise ErrorValidacion("Complemento: 1 o 2 letras o números, sin guion (ej: 1A).")
     return texto
 
 
