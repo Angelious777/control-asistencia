@@ -1,4 +1,4 @@
-"""RF3: consultar el historial de asistencia de un estudiante."""
+"""REQ-F03: consultar el historial de asistencia de un estudiante."""
 from datetime import date
 
 from . import validaciones

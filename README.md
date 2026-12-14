@@ -1,6 +1,6 @@
 # Sistema de control de asistencia
 
-Proyecto de la materia de Ingeniería de Software (versión 1.2).
+Proyecto de la materia de Ingeniería de Software (versión 1.4).
 Permite registrar estudiantes, tomar asistencia, consultar el historial y calcular el
 porcentaje de asistencia. Hecho con Python, Flask y SQLite.
 
@@ -19,21 +19,21 @@ porcentaje de asistencia. Hecho con Python, Flask y SQLite.
 
 | ID   | Requisito                                           |
 |------|-----------------------------------------------------|
-| RF1  | Registrar estudiantes                               |
-| RF2  | Registrar asistencia                                |
-| RF3  | Consultar historial                                 |
-| RF4  | Calcular porcentaje de asistencia                   |
-| RF5  | Modificar datos de un estudiante                    |
-| RNF1 | Integridad de datos                                 |
-| RNF2 | Disponibilidad durante horas académicas             |
-| RNF3 | Validación y robustez de datos de entrada           |
-| REQ-USAB1 | Usabilidad de los formularios                  |
-| REQ-DOM1 | Unicidad de asistencia                          |
-| REQ-DOM2 | Estados permitidos de asistencia                 |
-| REQ-DOM3 | Tardanza equivale al 50 %                         |
-| REQ-DOM4 | Mínimo de asistencia del 80 %                     |
-| REQ-DOM5 | Edad entre 14 y 100 años                          |
-| REQ-DOM6 | CI y complemento diferenciados y únicos           |
+| REQ-F01 | Registrar estudiantes                             |
+| REQ-F02 | Registrar asistencia                              |
+| REQ-F03 | Consultar historial                                |
+| REQ-F04 | Calcular porcentaje de asistencia                  |
+| REQ-F05 | Modificar datos de un estudiante                   |
+| REQ-NF01 | Integridad de datos                               |
+| REQ-NF02 | Disponibilidad durante horas académicas           |
+| REQ-NF03 | Validación y robustez de datos de entrada         |
+| REQ-USAB01 | Usabilidad de los formularios                    |
+| REQ-DOM01 | Unicidad de asistencia                            |
+| REQ-DOM02 | Estados permitidos de asistencia                  |
+| REQ-DOM03 | Tardanza equivale al 50 %                         |
+| REQ-DOM04 | Mínimo de asistencia del 80 %                     |
+| REQ-DOM05 | Edad entre 14 y 100 años                          |
+| REQ-DOM06 | CI y complemento diferenciados y únicos           |
 
 El detalle de cada uno (criterios, reglas de validación y dónde se implementa) está en
 [`docs/REQUISITOS.md`](docs/REQUISITOS.md).
@@ -66,13 +66,13 @@ Abre <http://localhost:5000> en el navegador.
 | Ruta                           | Qué hace                                  | Req.     |
 |--------------------------------|-------------------------------------------|----------|
 | `/estudiantes`                 | Lista de estudiantes (con botón de registro) | —     |
-| `/estudiantes/nuevo`           | Registrar un estudiante                   | RF1      |
-| `/estudiantes/<codigo>/editar` | Corregir datos de un estudiante           | RF5      |
-| `/asistencia`                  | Registrar asistencia                      | RF2      |
-| `/historial/<codigo>`          | Historial, filtro por fechas y porcentaje | RF3, RF4 |
-| `/porcentajes`                 | Porcentaje de todos los estudiantes       | RF4      |
+| `/estudiantes/nuevo`           | Registrar un estudiante                   | REQ-F01  |
+| `/estudiantes/<codigo>/editar` | Corregir datos de un estudiante           | REQ-F05  |
+| `/asistencia`                  | Registrar asistencia                      | REQ-F02  |
+| `/historial/<codigo>`          | Historial, filtro por fechas y porcentaje | REQ-F03, REQ-F04 |
+| `/porcentajes`                 | Porcentaje de todos los estudiantes       | REQ-F04  |
 | `/requisitos`                  | Requisitos del sistema                    | —        |
-| `/salud`                       | Estado del sistema (JSON)                 | RNF2     |
+| `/salud`                       | Estado del sistema (JSON)                 | REQ-NF02 |
 
 Si tienes una base de datos de una versión anterior, se actualiza sola al iniciar.
 
@@ -94,16 +94,16 @@ control-asistencia/
 ├── README.md
 ├── asistencia/                  código del sistema
 │   ├── config.py                reglas, límites de validación y horario
-│   ├── validaciones.py          validadores reutilizables            (RNF3)
-│   ├── db.py                    esquema SQLite y migración           (RNF1)
-│   ├── estudiantes.py           registrar y editar estudiantes       (RF1, RF5)
-│   ├── registro_asistencia.py   registrar asistencia                 (RF2)  ← módulo McCabe 1
-│   ├── historial.py             consultar historial                  (RF3)
-│   ├── calculo_porcentaje.py    calcular porcentaje                  (RF4)  ← módulo McCabe 2
+│   ├── validaciones.py          validadores reutilizables            (REQ-NF03)
+│   ├── db.py                    esquema SQLite y migración           (REQ-NF01)
+│   ├── estudiantes.py           registrar y editar estudiantes       (REQ-F01, REQ-F05)
+│   ├── registro_asistencia.py   registrar asistencia                 (REQ-F02)  ← módulo McCabe 1
+│   ├── historial.py             consultar historial                  (REQ-F03)
+│   ├── calculo_porcentaje.py    calcular porcentaje                  (REQ-F04)  ← módulo McCabe 2
 │   ├── requisitos.py            lista que muestra la página /requisitos
-│   ├── disponibilidad.py        horario académico y salud            (RNF2)
+│   ├── disponibilidad.py        horario académico y salud            (REQ-NF02)
 │   ├── web.py                   rutas de la interfaz web
-│   └── templates/               páginas HTML                         (REQ-USAB1)
+│   └── templates/               páginas HTML                         (REQ-USAB01)
 ├── scripts/
 │   ├── cargar_demo.py           datos de ejemplo
 │   └── respaldo.py              copia de seguridad de la base de datos

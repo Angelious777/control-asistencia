@@ -1,4 +1,4 @@
-"""RF1: registrar estudiantes.   RF5: modificar datos de un estudiante."""
+"""REQ-F01: registrar estudiantes.   REQ-F05: modificar datos de un estudiante."""
 import sqlite3
 from datetime import date
 
@@ -63,7 +63,7 @@ def registrar_estudiante(conn, codigo, nombres, apellidos, ci, fecha_nacimiento,
     _verificar_duplicados(conn, datos)
 
     try:
-        with conn:  # transacción: o se guarda todo o nada (RNF1)
+        with conn:  # transacción: o se guarda todo o nada (REQ-NF01)
             cur = conn.execute(
                 "INSERT INTO estudiantes (codigo, nombres, apellidos, ci, complemento, "
                 "fecha_nacimiento, correo, telefono) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
@@ -80,7 +80,7 @@ def registrar_estudiante(conn, codigo, nombres, apellidos, ci, fecha_nacimiento,
 
 def actualizar_estudiante(conn, codigo, nombres, apellidos, ci, fecha_nacimiento,
                           correo="", telefono="", complemento="", hoy=None):
-    """RF5: corrige los datos de un estudiante existente. El código no se cambia."""
+    """REQ-F05: corrige los datos de un estudiante existente. El código no se cambia."""
     if hoy is None:
         hoy = date.today()
     actual = obtener_por_codigo(conn, codigo)

@@ -31,7 +31,7 @@ class BaseConBD(unittest.TestCase):
             self.conn, "E001", fecha, estado, hoy=HOY, **kw)
 
 
-class TestRF1(BaseConBD):
+class TestREQF01(BaseConBD):
     def test_registra_y_normaliza_codigo(self):
         self.assertEqual(estudiantes.obtener_por_codigo(self.conn, " e001 ")["nombres"], "Ana")
 
@@ -44,7 +44,7 @@ class TestRF1(BaseConBD):
                 self.conn, "E002", "", "Perez", "7654321", "2004-05-17", hoy=HOY)
 
 
-class TestRF2(BaseConBD):
+class TestREQF02(BaseConBD):
     def test_registro_basico(self):
         r = self.marcar("2026-12-10", "presente")
         self.assertEqual((r["accion"], r["estado"]), ("creada", "PRESENTE"))
@@ -80,7 +80,7 @@ class TestRF2(BaseConBD):
             )
 
 
-class TestRF3(BaseConBD):
+class TestREQF03(BaseConBD):
     def test_orden_y_filtro(self):
         for f in ("2026-12-01", "2026-12-02", "2026-12-03"):
             self.marcar(f, "PRESENTE")
@@ -96,7 +96,7 @@ class TestRF3(BaseConBD):
             historial.consultar_historial(self.conn, "E001", "2026-12-05", "2026-12-01")
 
 
-class TestRF4(BaseConBD):
+class TestREQF04(BaseConBD):
     def test_calculo_mixto(self):
         # PRESENTE(1) + TARDANZA(0.5) + AUSENTE(0) = 1.5 de 3 clases; JUSTIFICADO no cuenta
         r = calculo_porcentaje.calcular_porcentaje_desde_estados(
@@ -127,7 +127,7 @@ class TestRF4(BaseConBD):
         self.assertTrue(r["cumple_minimo"])
 
 
-class TestRNF1(BaseConBD):
+class TestREQNF01(BaseConBD):
     def test_la_bd_rechaza_estado_invalido_aunque_se_salte_python(self):
         with self.assertRaises(sqlite3.IntegrityError):
             self.conn.execute(
@@ -139,7 +139,7 @@ class TestRNF1(BaseConBD):
                 "INSERT INTO asistencias (estudiante_id, fecha, estado) VALUES (999, '2026-12-01', 'PRESENTE')")
 
 
-class TestRNF2(unittest.TestCase):
+class TestREQNF02(unittest.TestCase):
     def test_horario_academico(self):
         self.assertTrue(disponibilidad.en_horario_academico(datetime(2026, 12, 10, 9, 0)))   # jueves
         self.assertFalse(disponibilidad.en_horario_academico(datetime(2026, 12, 10, 23, 0)))  # muy tarde

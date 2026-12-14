@@ -1,4 +1,4 @@
-"""Validaciones reutilizables de datos de entrada (RNF3).
+"""Validaciones reutilizables de datos de entrada (REQ-NF03).
 
 Todas las funciones:
   - aceptan cualquier valor (incluso None o números) sin romperse,

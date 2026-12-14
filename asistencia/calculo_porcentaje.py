@@ -1,4 +1,4 @@
-"""RF4: calcular el porcentaje de asistencia.   *** MÓDULO 2 para el análisis de McCabe ***
+"""REQ-F04: calcular el porcentaje de asistencia.   *** MÓDULO 2 para el análisis de McCabe ***
 
 Funciones del módulo:
   - calcular_porcentaje_desde_estados(estados)   (lógica pura, sin base de datos)

@@ -1,4 +1,4 @@
-"""RF2: registrar asistencia.   *** MÓDULO 1 para el análisis de McCabe ***
+"""REQ-F02: registrar asistencia.   *** MÓDULO 1 para el análisis de McCabe ***
 
 Funciones del módulo:
   - validar_datos_asistencia(codigo, fecha, estado, observacion, hoy)
@@ -62,7 +62,7 @@ def registrar_asistencia(conn, codigo, fecha, estado, observacion="",
 
     if existente is None:
         accion = "creada"
-        with conn:  # transacción (RNF1)
+        with conn:  # transacción (REQ-NF01)
             conn.execute(
                 "INSERT INTO asistencias (estudiante_id, fecha, estado, observacion) "
                 "VALUES (?, ?, ?, ?)",

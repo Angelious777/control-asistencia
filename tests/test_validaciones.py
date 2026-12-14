@@ -1,4 +1,4 @@
-"""Pruebas de validaciones de entrada y usabilidad (RNF3, REQ-USAB1)."""
+"""Pruebas de validaciones de entrada y usabilidad (REQ-NF03, REQ-USAB01)."""
 import os
 import tempfile
 import unittest
@@ -240,9 +240,9 @@ class TestPaginasSeparadas(unittest.TestCase):
 
     def test_pagina_requisitos(self):
         html = self.cli.get("/requisitos").get_data(as_text=True)
-        for id_ in ("RF1", "RF5", "RNF1", "RNF3", "REQ-USAB1",
-                    "REQ-DOM1", "REQ-DOM2", "REQ-DOM3", "REQ-DOM4",
-                    "REQ-DOM5", "REQ-DOM6"):
+        for id_ in ("REQ-F01", "REQ-F05", "REQ-NF01", "REQ-NF03", "REQ-USAB01",
+                    "REQ-DOM01", "REQ-DOM02", "REQ-DOM03", "REQ-DOM04",
+                    "REQ-DOM05", "REQ-DOM06"):
             self.assertIn(id_, html)
 
 

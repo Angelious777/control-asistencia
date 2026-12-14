@@ -71,7 +71,7 @@ def create_app(db_path=None):
         return render_template("estudiantes.html",
                                lista=estudiantes.listar_estudiantes(get_conn()))
 
-    # ---------- RF1: registrar estudiante ----------
+    # ---------- REQ-F01: registrar estudiante ----------
     @app.route("/estudiantes/nuevo", methods=["GET", "POST"])
     def pagina_nuevo_estudiante():
         conn = get_conn()
@@ -88,7 +88,7 @@ def create_app(db_path=None):
                 codigo_http = 400  # se vuelve a mostrar el formulario con lo escrito
         return render_template("nuevo_estudiante.html", v=valores), codigo_http
 
-    # ---------- RF5: editar estudiante ----------
+    # ---------- REQ-F05: editar estudiante ----------
     @app.route("/estudiantes/<codigo>/editar", methods=["GET", "POST"])
     def pagina_editar_estudiante(codigo):
         conn = get_conn()
@@ -111,7 +111,7 @@ def create_app(db_path=None):
                 codigo_http = 400
         return render_template("editar_estudiante.html", est=est, v=valores), codigo_http
 
-    # ---------- RF2: registrar asistencia ----------
+    # ---------- REQ-F02: registrar asistencia ----------
     @app.route("/asistencia", methods=["GET", "POST"])
     def pagina_asistencia():
         conn = get_conn()
@@ -134,7 +134,7 @@ def create_app(db_path=None):
             v=valores,
         ), codigo_http
 
-    # ---------- RF3 + RF4: historial y porcentaje de un estudiante ----------
+    # ---------- REQ-F03 + REQ-F04: historial y porcentaje de un estudiante ----------
     @app.route("/historial/<codigo>")
     def pagina_historial(codigo):
         conn = get_conn()
@@ -156,7 +156,7 @@ def create_app(db_path=None):
         return render_template("historial.html", est=est, registros=registros,
                                resumen=resumen, desde=desde, hasta=hasta)
 
-    # ---------- RF4: porcentaje de todos ----------
+    # ---------- REQ-F04: porcentaje de todos ----------
     @app.route("/porcentajes")
     def pagina_porcentajes():
         conn = get_conn()
@@ -175,7 +175,7 @@ def create_app(db_path=None):
                                usabilidad=requisitos.USABILIDAD,
                                dominio=requisitos.DOMINIO)
 
-    # ---------- RNF2: salud del sistema ----------
+    # ---------- REQ-NF02: salud del sistema ----------
     @app.route("/salud")
     def salud():
         try:
@@ -184,7 +184,7 @@ def create_app(db_path=None):
             info = {"estado": "error", "base_datos": False}
         return jsonify(info), (200 if info["estado"] == "ok" else 503)
 
-    # ---------- Errores generales (RNF3) ----------
+    # ---------- Errores generales (REQ-NF03) ----------
     @app.errorhandler(sqlite3.Error)
     def error_base_datos(_e):
         return render_template(

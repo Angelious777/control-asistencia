@@ -1,6 +1,6 @@
 """Acceso a la base de datos SQLite.
 
-RNF1 (integridad de datos): las reglas importantes se aplican TAMBIÉN en la base
+REQ-NF01 (integridad de datos): las reglas importantes se aplican TAMBIÉN en la base
 de datos (UNIQUE, CHECK, FOREIGN KEY), no solo en el código Python.
 """
 import sqlite3

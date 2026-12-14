@@ -1,4 +1,4 @@
-"""RNF2: disponibilidad del sistema durante las horas académicas.
+"""REQ-NF02: disponibilidad del sistema durante las horas académicas.
 
 - en_horario_academico(): dice si "ahora" cae dentro del horario definido en config.
 - verificar_salud(): comprueba que la app y la base de datos responden.

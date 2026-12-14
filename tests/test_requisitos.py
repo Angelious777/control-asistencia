@@ -1,4 +1,5 @@
 """Comprueba que la página /requisitos y docs/REQUISITOS.md hablan de los mismos requisitos."""
+import re
 import unittest
 from pathlib import Path
 
@@ -23,6 +24,7 @@ class TestRequisitosSincronizados(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)))
         for r in todos:
             self.assertTrue(r["nombre"] and r["descripcion"])
+            self.assertIsNotNone(re.fullmatch(r"REQ-(?:F|NF|DOM|USAB)\d{2}", r["id"]))
 
     def test_dominios_y_usabilidad_publicados_en_la_pagina(self):
         from asistencia.web import create_app

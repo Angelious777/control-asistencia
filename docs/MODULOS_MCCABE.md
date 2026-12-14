@@ -8,8 +8,8 @@
 
 | # | Módulo                 | Archivo                             | Funciones principales                                      | Requisito |
 |---|------------------------|-------------------------------------|------------------------------------------------------------|-----------|
-| 1 | Registro de asistencia | `asistencia/registro_asistencia.py` | `validar_datos_asistencia`, `registrar_asistencia`         | RF2       |
-| 2 | Cálculo de porcentaje  | `asistencia/calculo_porcentaje.py`  | `calcular_porcentaje_desde_estados`, `calcular_porcentaje` | RF4       |
+| 1 | Registro de asistencia | `asistencia/registro_asistencia.py` | `validar_datos_asistencia`, `registrar_asistencia`         | REQ-F02   |
+| 2 | Cálculo de porcentaje  | `asistencia/calculo_porcentaje.py`  | `calcular_porcentaje_desde_estados`, `calcular_porcentaje` | REQ-F04   |
 
 ## Decisiones de diseño para facilitar el análisis
 
