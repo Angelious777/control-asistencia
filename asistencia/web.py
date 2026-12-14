@@ -1,6 +1,7 @@
 """Interfaz web (Flask). Solo conecta formularios con los módulos del núcleo."""
 import os
 import sqlite3
+import logging
 from contextlib import closing
 from datetime import date
 
@@ -24,6 +25,7 @@ def create_app(db_path=None):
     app.config["SECRET_KEY"] = os.environ.get("ASISTENCIA_SECRET", "cambiar-en-produccion")
     app.config["DB_PATH"] = db_path or config.DB_PATH
     app.config["MAX_CONTENT_LENGTH"] = 64 * 1024  # rechaza envíos enormes
+    app.logger.setLevel(logging.INFO)
 
     app.add_template_filter(estudiantes.ci_completo, "ci_completo")  # {{ est|ci_completo }}
 
@@ -180,8 +182,15 @@ def create_app(db_path=None):
     def salud():
         try:
             info = disponibilidad.verificar_salud(get_conn())
-        except sqlite3.Error:
-            info = {"estado": "error", "base_datos": False}
+        except sqlite3.Error as exc:
+            app.logger.error("Fallo al comprobar la base de datos: %s", exc)
+            info = {
+                "estado": "error",
+                "aplicacion": True,
+                "base_datos": False,
+                "tiempo_respuesta_ms": None,
+                "error": str(exc),
+            }
         return jsonify(info), (200 if info["estado"] == "ok" else 503)
 
     # ---------- Errores generales (REQ-NF03) ----------

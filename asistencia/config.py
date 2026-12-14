@@ -26,10 +26,9 @@ EDAD_MINIMA = 14                  # años cumplidos para ser estudiante
 EDAD_MAXIMA = 100
 FECHA_MINIMA_ASISTENCIA = date(2000, 1, 1)   # no se aceptan fechas anteriores
 
-# --- Disponibilidad (REQ-NF02) ---
-# Horas académicas en las que el sistema debe estar disponible.
-# dias: 0 = lunes ... 6 = domingo. La hora es la del servidor (America/La_Paz).
-# Estos días también son los únicos en los que se acepta registrar asistencia.
+# --- Reglas académicas de asistencia (REQ-DOM01 y REQ-F02) ---
+# HORARIO_ACADEMICO NO controla la disponibilidad técnica del servicio.
+# dias: 0 = lunes ... 6 = domingo. Solo estos días permiten registrar asistencia.
 HORARIO_ACADEMICO = {
     "dias": (0, 1, 2, 3, 4, 5),
     "inicio": time(7, 0),

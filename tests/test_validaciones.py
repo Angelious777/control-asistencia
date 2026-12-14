@@ -1,5 +1,6 @@
 """Pruebas de validaciones de entrada y usabilidad (REQ-NF03, REQ-USAB01)."""
 import os
+import sqlite3
 import tempfile
 import unittest
 from datetime import date
@@ -275,6 +276,63 @@ class TestMigracion(unittest.TestCase):
         self.assertIsNone(fila["ci"])
         estudiantes.actualizar_estudiante(conn, "E001", "Ana", "Paz", "1234567", "2004-05-17", hoy=HOY)
         self.assertEqual(estudiantes.obtener_por_codigo(conn, "E001")["ci"], "1234567")
+
+    def test_migracion_rechaza_combinacion_duplicada_e_informa(self):
+        conn = sqlite3.connect(":memory:")
+        conn.row_factory = sqlite3.Row
+        conn.execute("CREATE TABLE estudiantes (id INTEGER PRIMARY KEY AUTOINCREMENT, codigo TEXT NOT NULL UNIQUE,"
+                     " nombres TEXT NOT NULL, apellidos TEXT NOT NULL, ci TEXT,"
+                     " fecha_nacimiento TEXT, correo TEXT, telefono TEXT)")
+        conn.execute("INSERT INTO estudiantes (codigo, nombres, apellidos, ci) "
+                     "VALUES ('E001', 'Ana', 'Paz', '1234567-1A')")
+        conn.execute("INSERT INTO estudiantes (codigo, nombres, apellidos, ci) "
+                     "VALUES ('E002', 'Luis', 'Paz', '1234567-1A')")
+        with self.assertRaisesRegex(sqlite3.IntegrityError,
+                                    "CI/complemento duplicado"):
+            db.inicializar(conn)
+
+    def test_migracion_preserva_asistencias(self):
+        conn = sqlite3.connect(":memory:")
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA foreign_keys=ON")
+        conn.execute("CREATE TABLE estudiantes (id INTEGER PRIMARY KEY AUTOINCREMENT, codigo TEXT NOT NULL UNIQUE,"
+                     " nombres TEXT NOT NULL, apellidos TEXT NOT NULL, ci TEXT UNIQUE)")
+        conn.execute("INSERT INTO estudiantes (codigo, nombres, apellidos, ci) "
+                     "VALUES ('E001', 'Ana', 'Paz', '1234567-1A')")
+        conn.execute("CREATE TABLE asistencias (id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                     " estudiante_id INTEGER NOT NULL REFERENCES estudiantes(id),"
+                     " fecha TEXT NOT NULL, estado TEXT NOT NULL)")
+        conn.execute("INSERT INTO asistencias (estudiante_id, fecha, estado) "
+                     "VALUES (1, '2026-12-10', 'PRESENTE')")
+        db.inicializar(conn)
+        db.inicializar(conn)
+        fila = conn.execute("SELECT estudiante_id, fecha, estado FROM asistencias").fetchone()
+        self.assertEqual((fila["estudiante_id"], fila["fecha"], fila["estado"]),
+                         (1, "2026-12-10", "PRESENTE"))
+
+    def test_respaldo_y_restauracion(self):
+        from scripts.respaldo import restaurar
+
+        with tempfile.TemporaryDirectory() as tmp:
+            origen = os.path.join(tmp, "origen.db")
+            destino = os.path.join(tmp, "destino.db")
+            conn = db.conectar(origen)
+            db.inicializar(conn)
+            conn.execute("INSERT INTO estudiantes "
+                         "(codigo, nombres, apellidos, ci, complemento, fecha_nacimiento) "
+                         "VALUES ('E001', 'Ana', 'Paz', '1234567', '', '2004-05-17')")
+            conn.commit()
+            conn.close()
+
+            restaurado = restaurar(origen, destino)
+            copia = db.conectar(restaurado)
+            try:
+                fila = copia.execute(
+                    "SELECT codigo FROM estudiantes WHERE codigo='E001'"
+                ).fetchone()
+            finally:
+                copia.close()
+            self.assertEqual(fila["codigo"], "E001")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # Sistema de control de asistencia
 
-Proyecto de la materia de Ingeniería de Software (versión 1.4).
+Proyecto de la materia de Ingeniería de Software (versión 1.5).
 Permite registrar estudiantes, tomar asistencia, consultar el historial y calcular el
 porcentaje de asistencia. Hecho con Python, Flask y SQLite.
 
@@ -25,7 +25,7 @@ porcentaje de asistencia. Hecho con Python, Flask y SQLite.
 | REQ-F04 | Calcular porcentaje de asistencia                  |
 | REQ-F05 | Modificar datos de un estudiante                   |
 | REQ-NF01 | Integridad de datos                               |
-| REQ-NF02 | Disponibilidad durante horas académicas           |
+| REQ-NF02 | Disponibilidad técnica continua y diagnósticos |
 | REQ-NF03 | Validación y robustez de datos de entrada         |
 | REQ-USAB01 | Usabilidad de los formularios                    |
 | REQ-DOM01 | Unicidad de asistencia                            |
@@ -122,7 +122,7 @@ Los valores del sistema están en `asistencia/config.py`:
 |--------------------------|------------------------------|--------------------------------------------------|
 | `PESO_TARDANZA`          | 0.5                          | Cuánto cuenta una tardanza en el porcentaje      |
 | `UMBRAL_ASISTENCIA`      | 80                           | Porcentaje mínimo exigido                        |
-| `HORARIO_ACADEMICO`      | lunes a sábado, 07:00–22:00  | Horas de disponibilidad y días de asistencia     |
+| `HORARIO_ACADEMICO`      | lunes a sábado, 07:00–22:00  | Días académicos válidos; no bloquea la disponibilidad técnica |
 | `EDAD_MINIMA` / `EDAD_MAXIMA` | 14 / 100                | Rango de edad válido para un estudiante          |
 
 Variables de entorno opcionales:
@@ -138,6 +138,10 @@ python scripts/respaldo.py
 
 Crea una copia consistente en `datos/respaldos/`, incluso con el sistema en uso.
 Conviene programarla fuera del horario académico.
+
+La disponibilidad técnica no está condicionada por ese horario: `/salud` distingue
+el estado de la aplicación y el estado de SQLite, incluye tiempo de respuesta y
+puede ser consultada con el sistema activo las 24 horas.
 
 ## Documentación
 

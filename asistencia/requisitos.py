@@ -27,9 +27,10 @@ NO_FUNCIONALES = [
     {"id": "REQ-NF01", "nombre": "Integridad de datos",
      "descripcion": "Las reglas se aplican en el programa y en la base de datos (únicos, "
                     "restricciones, claves foráneas y transacciones)."},
-    {"id": "REQ-NF02", "nombre": "Disponibilidad durante horas académicas",
-     "descripcion": "El sistema debe estar disponible en el horario académico definido. La ruta "
-                    "/salud permite monitorear que responde."},
+    {"id": "REQ-NF02", "nombre": "Disponibilidad técnica continua",
+     "descripcion": "La disponibilidad técnica es continua y no depende de horarios. La ruta "
+                    "/salud informa por separado el estado de la aplicación y SQLite. El horario "
+                    "académico solo restringe las fechas permitidas para registrar asistencia."},
     {"id": "REQ-NF03", "nombre": "Validación y robustez de datos de entrada",
      "descripcion": "Ningún dato incorrecto entra al sistema: todo se valida en el servidor y los "
                     "errores se explican con mensajes claros."},

@@ -150,7 +150,12 @@ class TestREQNF02(unittest.TestCase):
             app = create_app(os.path.join(tmp, "t.db"))
             resp = app.test_client().get("/salud")
             self.assertEqual(resp.status_code, 200)
-            self.assertEqual(resp.get_json()["estado"], "ok")
+            info = resp.get_json()
+            self.assertEqual(info["estado"], "ok")
+            self.assertTrue(info["aplicacion"])
+            self.assertTrue(info["base_datos"])
+            self.assertIn("tiempo_respuesta_ms", info)
+            self.assertIn("hora_servidor", info)
 
 
 class TestWebFlujo(unittest.TestCase):
