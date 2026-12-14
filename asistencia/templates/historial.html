@@ -1,13 +1,30 @@
 {% extends "base.html" %}
+{% from "_macros.html" import campo %}
 {% block contenido %}
 <h1>Historial de {{ est.nombres }} {{ est.apellidos }}</h1>
-<p class="aviso">Código: {{ est.codigo }}</p>
+<p class="aviso">
+  Código: {{ est.codigo }} · CI: {{ est.ci or "-" }} · Nacimiento: {{ est.fecha_nacimiento or "-" }}
+  {% if est.correo %} · {{ est.correo }}{% endif %}{% if est.telefono %} · Tel. {{ est.telefono }}{% endif %}
+  · <a href="{{ url_for('pagina_editar_estudiante', codigo=est.codigo) }}">Editar datos</a>
+</p>
 
-<form method="get">
-  <label>Desde <input type="date" name="desde" value="{{ desde }}"></label>
-  <label>Hasta <input type="date" name="hasta" value="{{ hasta }}"></label>
+<form method="get" id="filtro">
+  {{ campo("desde", "Desde", "2026-03-01", "Formato AAAA-MM-DD.", tipo="date", valor=desde,
+           requerido=False, minimo=fecha_minima, maximo=hoy) }}
+  {{ campo("hasta", "Hasta", hoy, "Debe ser igual o posterior a 'Desde'.", tipo="date", valor=hasta,
+           requerido=False, minimo=fecha_minima, maximo=hoy) }}
   <button>Filtrar</button>
 </form>
+<script>
+  // Ayuda en pantalla: 'Hasta' no puede ser anterior a 'Desde' (el servidor también lo valida).
+  const d = document.getElementById('desde'), h = document.getElementById('hasta');
+  function sincronizar() {
+    h.min = d.value || '{{ fecha_minima }}';
+    d.max = h.value || '{{ hoy }}';
+  }
+  d.addEventListener('input', sincronizar); h.addEventListener('input', sincronizar);
+  sincronizar();
+</script>
 
 <h2>Porcentaje de asistencia</h2>
 {% if resumen.porcentaje is none %}

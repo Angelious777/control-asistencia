@@ -56,8 +56,8 @@ def calcular_porcentaje_desde_estados(estados):
     }
 
 
-def calcular_porcentaje(conn, codigo, desde=None, hasta=None):
+def calcular_porcentaje(conn, codigo, desde=None, hasta=None, hoy=None):
     """Porcentaje de asistencia de un estudiante (opcionalmente en un rango de fechas)."""
-    registros = consultar_historial(conn, codigo, desde, hasta)
+    registros = consultar_historial(conn, codigo, desde, hasta, hoy)
     estados = [r["estado"] for r in registros]
     return calcular_porcentaje_desde_estados(estados)

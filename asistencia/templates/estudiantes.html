@@ -1,22 +1,24 @@
 {% extends "base.html" %}
 {% block contenido %}
 <h1>Estudiantes</h1>
-<form method="post">
-  <label>Código <input name="codigo" required></label>
-  <label>Nombres <input name="nombres" required></label>
-  <label>Apellidos <input name="apellidos" required></label>
-  <button>Registrar estudiante</button>
-</form>
+{% set editando = False %}{% set boton = "Registrar estudiante" %}
+{% include "_form_estudiante.html" %}
 
 <table>
-  <tr><th>Código</th><th>Apellidos</th><th>Nombres</th><th></th></tr>
+  <tr><th>Código</th><th>Apellidos y nombres</th><th>CI</th><th>Nacimiento</th><th></th></tr>
   {% for e in lista %}
   <tr>
-    <td>{{ e.codigo }}</td><td>{{ e.apellidos }}</td><td>{{ e.nombres }}</td>
-    <td><a href="{{ url_for('pagina_historial', codigo=e.codigo) }}">Ver historial</a></td>
+    <td>{{ e.codigo }}</td>
+    <td>{{ e.apellidos }}, {{ e.nombres }}</td>
+    <td>{{ e.ci or "-" }}</td>
+    <td>{{ e.fecha_nacimiento or "-" }}</td>
+    <td>
+      <a href="{{ url_for('pagina_historial', codigo=e.codigo) }}">Historial</a> ·
+      <a href="{{ url_for('pagina_editar_estudiante', codigo=e.codigo) }}">Editar</a>
+    </td>
   </tr>
   {% else %}
-  <tr><td colspan="4">Todavía no hay estudiantes.</td></tr>
+  <tr><td colspan="5">Todavía no hay estudiantes.</td></tr>
   {% endfor %}
 </table>
 {% endblock %}

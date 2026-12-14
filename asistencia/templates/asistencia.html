@@ -1,21 +1,41 @@
 {% extends "base.html" %}
+{% from "_macros.html" import campo %}
 {% block contenido %}
 <h1>Registrar asistencia</h1>
 <form method="post">
-  <label>Estudiante
-    <select name="codigo" required>
+  <div class="campo">
+    <label for="codigo">Estudiante</label>
+    <select id="codigo" name="codigo" required>
       <option value="">-- seleccione --</option>
-      {% for e in lista %}<option value="{{ e.codigo }}">{{ e.codigo }} - {{ e.apellidos }}, {{ e.nombres }}</option>{% endfor %}
+      {% for e in lista %}
+      <option value="{{ e.codigo }}" {% if v.get('codigo') == e.codigo %}selected{% endif %}>{{ e.codigo }} - {{ e.apellidos }}, {{ e.nombres }}</option>
+      {% endfor %}
     </select>
-  </label>
-  <label>Fecha <input type="date" name="fecha" value="{{ hoy }}" max="{{ hoy }}" required></label>
-  <label>Estado
-    <select name="estado" required>
-      {% for s in estados %}<option>{{ s }}</option>{% endfor %}
+  </div>
+  {{ campo("fecha", "Fecha", hoy, "Formato AAAA-MM-DD. No futura; solo días académicos.",
+           tipo="date", valor=v.get("fecha", hoy), minimo=fecha_minima, maximo=hoy) }}
+  <div class="campo">
+    <label for="estado">Estado</label>
+    <select id="estado" name="estado" required>
+      {% for s in estados %}<option {% if v.get('estado') == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
     </select>
-  </label>
-  <label>Observación (opcional) <input name="observacion" maxlength="200"></label>
-  <label><input type="checkbox" name="sobrescribir"> Sobrescribir si ya existe un registro ese día</label>
+  </div>
+  {{ campo("observacion", "Observación", "Llegó 10 minutos tarde", "Máximo " ~ lim.MAX_OBSERVACION ~ " caracteres.",
+           valor=v.get("observacion", ""), requerido=False, maxlen=lim.MAX_OBSERVACION) }}
+  <label class="check"><input type="checkbox" name="sobrescribir" {% if v.get('sobrescribir') %}checked{% endif %}>
+    Sobrescribir si ya existe un registro ese día</label>
   <button>Guardar</button>
 </form>
+
+<script>
+  // Ayuda en pantalla: marca como inválido un día no académico (el servidor también lo valida).
+  const noAcademicos = {{ dias_no_academicos|tojson }};
+  const fecha = document.getElementById('fecha');
+  function revisarDia() {
+    const d = fecha.value ? new Date(fecha.value + 'T00:00:00') : null;
+    fecha.setCustomValidity(d && noAcademicos.includes(d.getDay()) ? 'Ese día no es un día académico.' : '');
+  }
+  fecha.addEventListener('input', revisarDia);
+  revisarDia();
+</script>
 {% endblock %}

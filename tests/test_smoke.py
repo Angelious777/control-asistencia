@@ -20,7 +20,8 @@ class BaseConBD(unittest.TestCase):
     def setUp(self):
         self.conn = db.conectar(":memory:")
         db.inicializar(self.conn)
-        estudiantes.registrar_estudiante(self.conn, "e001", "Ana", "Mamani")
+        estudiantes.registrar_estudiante(
+            self.conn, "e001", "Ana", "Mamani", "1234567", "2004-05-17", hoy=HOY)
 
     def tearDown(self):
         self.conn.close()
@@ -36,9 +37,11 @@ class TestRF1(BaseConBD):
 
     def test_rechaza_duplicado_y_vacios(self):
         with self.assertRaises(ErrorValidacion):
-            estudiantes.registrar_estudiante(self.conn, "E001", "Otro", "Otro")
+            estudiantes.registrar_estudiante(
+                self.conn, "E001", "Otro", "Otro", "7654321", "2004-05-17", hoy=HOY)
         with self.assertRaises(ErrorValidacion):
-            estudiantes.registrar_estudiante(self.conn, "E002", "", "Perez")
+            estudiantes.registrar_estudiante(
+                self.conn, "E002", "", "Perez", "7654321", "2004-05-17", hoy=HOY)
 
 
 class TestRF2(BaseConBD):
@@ -133,10 +136,11 @@ class TestWebFlujo(unittest.TestCase):
     def test_flujo_completo(self):
         with tempfile.TemporaryDirectory() as tmp:
             cli = create_app(os.path.join(tmp, "t.db")).test_client()
-            cli.post("/estudiantes", data={"codigo": "E1", "nombres": "Ana", "apellidos": "Paz"})
-            cli.post("/asistencia", data={"codigo": "E1", "fecha": "2026-01-05", "estado": "PRESENTE"})
-            self.assertEqual(cli.get("/historial/E1").status_code, 200)
-            self.assertIn(b"100.0%", cli.get("/historial/E1").data)
+            cli.post("/estudiantes", data={"codigo": "E01", "nombres": "Ana", "apellidos": "Paz",
+                                           "ci": "1234567", "fecha_nacimiento": "2004-05-17"})
+            cli.post("/asistencia", data={"codigo": "E01", "fecha": "2026-01-05", "estado": "PRESENTE"})
+            self.assertEqual(cli.get("/historial/E01").status_code, 200)
+            self.assertIn(b"100.0%", cli.get("/historial/E01").data)
             self.assertEqual(cli.get("/porcentajes").status_code, 200)
 
 

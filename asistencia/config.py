@@ -1,6 +1,6 @@
 """Configuración central del sistema. Cambiar valores aquí, no en el código."""
 import os
-from datetime import time
+from datetime import date, time
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -17,9 +17,19 @@ PESO_TARDANZA = 0.5
 # Porcentaje mínimo de asistencia exigido.
 UMBRAL_ASISTENCIA = 80.0
 
+# --- Límites de validación de datos (RNF3) ---
+LARGO_NOMBRE = (2, 50)            # nombres y apellidos
+LARGO_CODIGO = (3, 15)
+MAX_CORREO = 100
+MAX_OBSERVACION = 200
+EDAD_MINIMA = 14                  # años cumplidos para ser estudiante
+EDAD_MAXIMA = 100
+FECHA_MINIMA_ASISTENCIA = date(2000, 1, 1)   # no se aceptan fechas anteriores
+
 # --- Disponibilidad (RNF2) ---
 # Horas académicas en las que el sistema debe estar disponible.
 # dias: 0 = lunes ... 6 = domingo. La hora es la del servidor (America/La_Paz).
+# Estos días también son los únicos en los que se acepta registrar asistencia.
 HORARIO_ACADEMICO = {
     "dias": (0, 1, 2, 3, 4, 5),
     "inicio": time(7, 0),

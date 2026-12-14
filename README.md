@@ -1,54 +1,136 @@
 # Sistema de control de asistencia
 
-Proyecto de la materia de Ingeniería de Software. Python + Flask + SQLite.
+Proyecto de la materia de Ingeniería de Software (versión 1.1).
+Permite registrar estudiantes, tomar asistencia, consultar el historial y calcular el
+porcentaje de asistencia. Hecho con Python, Flask y SQLite.
 
-## Ejecutar
+## Contenido
+
+1. [Requisitos que cubre](#requisitos-que-cubre)
+2. [Instalación](#instalación)
+3. [Uso](#uso)
+4. [Pruebas](#pruebas)
+5. [Estructura del proyecto](#estructura-del-proyecto)
+6. [Configuración](#configuración)
+7. [Respaldo de datos](#respaldo-de-datos)
+8. [Documentación](#documentación)
+
+## Requisitos que cubre
+
+| ID   | Requisito                                           |
+|------|-----------------------------------------------------|
+| RF1  | Registrar estudiantes                               |
+| RF2  | Registrar asistencia                                |
+| RF3  | Consultar historial                                 |
+| RF4  | Calcular porcentaje de asistencia                   |
+| RF5  | Modificar datos de un estudiante                    |
+| RNF1 | Integridad de datos                                 |
+| RNF2 | Disponibilidad durante horas académicas             |
+| RNF3 | Validación y robustez de datos de entrada           |
+| RNF4 | Usabilidad de los formularios                       |
+
+El detalle de cada uno (criterios, reglas de validación y dónde se implementa) está en
+[`docs/REQUISITOS.md`](docs/REQUISITOS.md).
+
+## Instalación
+
+Necesitas Python 3.9 o superior.
 
 ```bash
+# 1. Crear y activar un entorno virtual
 python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 
-python scripts/cargar_demo.py    # opcional: datos de ejemplo
-python run.py                    # abre http://localhost:5000
+# 2. Instalar dependencias
+pip install -r requirements.txt
 ```
 
-Pruebas de humo (verifican que todo funciona; **no** son la evaluación de caja blanca):
+## Uso
+
+```bash
+# Opcional: cargar estudiantes y asistencias de ejemplo
+python scripts/cargar_demo.py
+
+# Iniciar el sistema
+python run.py
+```
+
+Abre <http://localhost:5000> en el navegador.
+
+| Ruta                           | Qué hace                                  | Req.     |
+|--------------------------------|-------------------------------------------|----------|
+| `/estudiantes`                 | Registrar y listar estudiantes            | RF1      |
+| `/estudiantes/<codigo>/editar` | Corregir datos de un estudiante           | RF5      |
+| `/asistencia`                  | Registrar asistencia                      | RF2      |
+| `/historial/<codigo>`          | Historial, filtro por fechas y porcentaje | RF3, RF4 |
+| `/porcentajes`                 | Porcentaje de todos los estudiantes       | RF4      |
+| `/salud`                       | Estado del sistema (JSON)                 | RNF2     |
+
+Si tienes una base de datos de la versión 1.0, se actualiza sola al iniciar.
+
+## Pruebas
 
 ```bash
 python -m unittest discover -s tests -t . -v
 ```
 
-## Estructura
+Son pruebas de humo y de validación: comprueban que cada requisito funciona.
+**No** son la evaluación de caja blanca (McCabe), que está pendiente.
+
+## Estructura del proyecto
 
 ```
-asistencia/
-  config.py               reglas y horario (estados, peso de tardanza, umbral, horas académicas)
-  db.py                   esquema SQLite con restricciones (RNF1)
-  estudiantes.py          RF1
-  registro_asistencia.py  RF2  <- módulo McCabe 1
-  historial.py            RF3
-  calculo_porcentaje.py   RF4  <- módulo McCabe 2
-  disponibilidad.py       RNF2 (horario académico y chequeo de salud)
-  web.py + templates/     interfaz web
-scripts/                  respaldo.py, cargar_demo.py
-tests/                    pruebas de humo
-docs/
-  REQUISITOS.md           requisitos RF/RNF, trazabilidad e historial de cambios
-  MODULOS_MCCABE.md       módulos a evaluar (evaluación pendiente)
+control-asistencia/
+├── run.py                       arranca el servidor
+├── requirements.txt             dependencias (Flask)
+├── README.md
+├── asistencia/                  código del sistema
+│   ├── config.py                reglas, límites de validación y horario
+│   ├── validaciones.py          validadores reutilizables            (RNF3)
+│   ├── db.py                    esquema SQLite y migración           (RNF1)
+│   ├── estudiantes.py           registrar y editar estudiantes       (RF1, RF5)
+│   ├── registro_asistencia.py   registrar asistencia                 (RF2)  ← módulo McCabe 1
+│   ├── historial.py             consultar historial                  (RF3)
+│   ├── calculo_porcentaje.py    calcular porcentaje                  (RF4)  ← módulo McCabe 2
+│   ├── disponibilidad.py        horario académico y salud            (RNF2)
+│   ├── web.py                   rutas de la interfaz web
+│   └── templates/               páginas HTML                         (RNF4)
+├── scripts/
+│   ├── cargar_demo.py           datos de ejemplo
+│   └── respaldo.py              copia de seguridad de la base de datos
+├── tests/                       pruebas de humo y de validación
+├── datos/                       aquí se crea la base de datos (asistencia.db)
+└── docs/
+    ├── REQUISITOS.md            requisitos, reglas de validación e historial de cambios
+    └── MODULOS_MCCABE.md        módulos a evaluar (evaluación pendiente)
 ```
-
-## Rutas web
-
-| Ruta                  | Función                              |
-|-----------------------|--------------------------------------|
-| `/estudiantes`        | Registrar y listar estudiantes (RF1) |
-| `/asistencia`         | Registrar asistencia (RF2)           |
-| `/historial/<codigo>` | Historial y porcentaje (RF3, RF4)    |
-| `/porcentajes`        | Porcentaje de todos (RF4)            |
-| `/salud`              | Estado del sistema (RNF2)            |
 
 ## Configuración
 
-Todo en `asistencia/config.py`. Variables de entorno opcionales:
-`ASISTENCIA_DB` (ruta de la base de datos) y `ASISTENCIA_SECRET` (clave de sesión).
+Los valores del sistema están en `asistencia/config.py`:
+
+| Valor                    | Por defecto                  | Para qué sirve                                   |
+|--------------------------|------------------------------|--------------------------------------------------|
+| `PESO_TARDANZA`          | 0.5                          | Cuánto cuenta una tardanza en el porcentaje      |
+| `UMBRAL_ASISTENCIA`      | 80                           | Porcentaje mínimo exigido                        |
+| `HORARIO_ACADEMICO`      | lunes a sábado, 07:00–22:00  | Horas de disponibilidad y días de asistencia     |
+| `EDAD_MINIMA` / `EDAD_MAXIMA` | 14 / 100                | Rango de edad válido para un estudiante          |
+
+Variables de entorno opcionales:
+
+- `ASISTENCIA_DB`: ruta de la base de datos (por defecto `datos/asistencia.db`).
+- `ASISTENCIA_SECRET`: clave de sesión de Flask (conviene cambiarla fuera de las pruebas).
+
+## Respaldo de datos
+
+```bash
+python scripts/respaldo.py
+```
+
+Crea una copia consistente en `datos/respaldos/`, incluso con el sistema en uso.
+Conviene programarla fuera del horario académico.
+
+## Documentación
+
+- [`docs/REQUISITOS.md`](docs/REQUISITOS.md): requisitos funcionales y no funcionales, reglas de validación por campo, supuestos e historial de cambios.
+- [`docs/MODULOS_MCCABE.md`](docs/MODULOS_MCCABE.md): módulos para el análisis de complejidad ciclomática y cómo medirlos.

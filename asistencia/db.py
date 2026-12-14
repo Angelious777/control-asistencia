@@ -9,23 +9,27 @@ from pathlib import Path
 from . import config
 
 _ESTADOS_SQL = ", ".join(f"'{e}'" for e in config.ESTADOS_VALIDOS)
+_FECHA_GLOB = "'[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'"
 
 ESQUEMA = f"""
 CREATE TABLE IF NOT EXISTS estudiantes (
-    id        INTEGER PRIMARY KEY AUTOINCREMENT,
-    codigo    TEXT NOT NULL UNIQUE CHECK (length(trim(codigo)) > 0),
-    nombres   TEXT NOT NULL CHECK (length(trim(nombres)) > 0),
-    apellidos TEXT NOT NULL CHECK (length(trim(apellidos)) > 0),
-    creado_en TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+    id               INTEGER PRIMARY KEY AUTOINCREMENT,
+    codigo           TEXT NOT NULL UNIQUE CHECK (length(trim(codigo)) > 0),
+    nombres          TEXT NOT NULL CHECK (length(trim(nombres)) > 0),
+    apellidos        TEXT NOT NULL CHECK (length(trim(apellidos)) > 0),
+    ci               TEXT NOT NULL UNIQUE CHECK (length(ci) BETWEEN 6 AND 12),
+    fecha_nacimiento TEXT NOT NULL CHECK (fecha_nacimiento GLOB {_FECHA_GLOB}),
+    correo           TEXT CHECK (correo IS NULL OR length(correo) <= {config.MAX_CORREO}),
+    telefono         TEXT CHECK (telefono IS NULL OR length(telefono) BETWEEN 7 AND 8),
+    creado_en        TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
 );
 
 CREATE TABLE IF NOT EXISTS asistencias (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
     estudiante_id INTEGER NOT NULL REFERENCES estudiantes(id) ON DELETE RESTRICT,
-    fecha         TEXT NOT NULL
-                  CHECK (fecha GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+    fecha         TEXT NOT NULL CHECK (fecha GLOB {_FECHA_GLOB}),
     estado        TEXT NOT NULL CHECK (estado IN ({_ESTADOS_SQL})),
-    observacion   TEXT NOT NULL DEFAULT '',
+    observacion   TEXT NOT NULL DEFAULT '' CHECK (length(observacion) <= {config.MAX_OBSERVACION}),
     registrado_en TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
     UNIQUE (estudiante_id, fecha)
 );
@@ -33,6 +37,14 @@ CREATE TABLE IF NOT EXISTS asistencias (
 CREATE INDEX IF NOT EXISTS idx_asistencias_estudiante_fecha
     ON asistencias (estudiante_id, fecha);
 """
+
+# Columnas agregadas en la versión 1.1 (para bases de datos creadas con la 1.0).
+_COLUMNAS_NUEVAS = {
+    "ci": "TEXT",
+    "fecha_nacimiento": "TEXT",
+    "correo": "TEXT",
+    "telefono": "TEXT",
+}
 
 
 def conectar(ruta=None):
@@ -48,7 +60,17 @@ def conectar(ruta=None):
     return conn
 
 
+def _migrar_estudiantes(conn):
+    """Agrega las columnas nuevas si la tabla viene de una versión anterior."""
+    existentes = {fila["name"] for fila in conn.execute("PRAGMA table_info(estudiantes)")}
+    for nombre, tipo in _COLUMNAS_NUEVAS.items():
+        if nombre not in existentes:
+            conn.execute(f"ALTER TABLE estudiantes ADD COLUMN {nombre} {tipo}")
+    conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_estudiantes_ci ON estudiantes (ci)")
+
+
 def inicializar(conn):
-    """Crea las tablas si no existen."""
+    """Crea las tablas si no existen (y actualiza una base antigua)."""
     conn.executescript(ESQUEMA)
+    _migrar_estudiantes(conn)
     conn.commit()

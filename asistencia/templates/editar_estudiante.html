@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>Editar estudiante {{ est.codigo }}</h1>
+<p class="aviso">El código no se puede modificar.</p>
+{% set editando = True %}{% set boton = "Guardar cambios" %}
+{% include "_form_estudiante.html" %}
+<p><a href="{{ url_for('pagina_estudiantes') }}">Cancelar</a></p>
+{% endblock %}

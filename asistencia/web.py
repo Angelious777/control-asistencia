@@ -1,19 +1,29 @@
 """Interfaz web (Flask). Solo conecta formularios con los módulos del núcleo."""
 import os
+import sqlite3
 from contextlib import closing
 from datetime import date
 
 from flask import Flask, flash, g, jsonify, redirect, render_template, request, url_for
 
 from . import (calculo_porcentaje, config, db, disponibilidad, estudiantes,
-               historial, registro_asistencia)
+               historial, registro_asistencia, validaciones)
 from .errores import ErrorNoEncontrado, ErrorValidacion
+
+CAMPOS_ESTUDIANTE = ("codigo", "nombres", "apellidos", "ci", "fecha_nacimiento",
+                     "correo", "telefono")
+
+
+def _valores_formulario(campos):
+    """Lee los campos del formulario como texto (vacío si no vienen)."""
+    return {c: request.form.get(c, "") for c in campos}
 
 
 def create_app(db_path=None):
     app = Flask(__name__)
     app.config["SECRET_KEY"] = os.environ.get("ASISTENCIA_SECRET", "cambiar-en-produccion")
     app.config["DB_PATH"] = db_path or config.DB_PATH
+    app.config["MAX_CONTENT_LENGTH"] = 64 * 1024  # rechaza envíos enormes
 
     with closing(db.conectar(app.config["DB_PATH"])) as conn:
         db.inicializar(conn)
@@ -31,8 +41,21 @@ def create_app(db_path=None):
 
     @app.context_processor
     def datos_comunes():
-        return {"en_horario": disponibilidad.en_horario_academico(),
-                "umbral": config.UMBRAL_ASISTENCIA}
+        hoy = date.today()
+        nac_min, nac_max = validaciones.rango_fecha_nacimiento(hoy)
+        dias = config.HORARIO_ACADEMICO["dias"]
+        return {
+            "en_horario": disponibilidad.en_horario_academico(),
+            "umbral": config.UMBRAL_ASISTENCIA,
+            "lim": config,
+            "pat": validaciones.PATRONES_HTML,
+            "hoy": hoy.isoformat(),
+            "fecha_minima": config.FECHA_MINIMA_ASISTENCIA.isoformat(),
+            "nacimiento_min": nac_min.isoformat(),
+            "nacimiento_max": nac_max.isoformat(),
+            # getDay() de JavaScript: domingo = 0 (en Python lunes = 0)
+            "dias_no_academicos": [(d + 1) % 7 for d in range(7) if d not in dias],
+        }
 
     # ---------- Inicio ----------
     @app.route("/")
@@ -44,44 +67,66 @@ def create_app(db_path=None):
     @app.route("/estudiantes", methods=["GET", "POST"])
     def pagina_estudiantes():
         conn = get_conn()
+        valores = {}
+        codigo_http = 200
         if request.method == "POST":
+            valores = _valores_formulario(CAMPOS_ESTUDIANTE)
             try:
-                est = estudiantes.registrar_estudiante(
-                    conn,
-                    request.form.get("codigo"),
-                    request.form.get("nombres"),
-                    request.form.get("apellidos"),
-                )
+                est = estudiantes.registrar_estudiante(conn, **valores)
                 flash(f"Estudiante {est['codigo']} registrado.", "ok")
+                return redirect(url_for("pagina_estudiantes"))
             except ErrorValidacion as e:
                 flash(str(e), "error")
+                codigo_http = 400  # se vuelve a mostrar el formulario con lo escrito
+        return render_template("estudiantes.html",
+                               lista=estudiantes.listar_estudiantes(conn),
+                               v=valores), codigo_http
+
+    # ---------- RF5: editar estudiante ----------
+    @app.route("/estudiantes/<codigo>/editar", methods=["GET", "POST"])
+    def pagina_editar_estudiante(codigo):
+        conn = get_conn()
+        est = estudiantes.obtener_por_codigo(conn, codigo)
+        if est is None:
+            flash(f"No existe el estudiante con código {codigo}.", "error")
             return redirect(url_for("pagina_estudiantes"))
-        return render_template("estudiantes.html", lista=estudiantes.listar_estudiantes(conn))
+
+        valores = {c: ("" if est[c] is None else est[c]) for c in CAMPOS_ESTUDIANTE}
+        codigo_http = 200
+        if request.method == "POST":
+            valores = _valores_formulario(CAMPOS_ESTUDIANTE)
+            valores["codigo"] = est["codigo"]  # el código no se modifica
+            try:
+                estudiantes.actualizar_estudiante(conn, **valores)
+                flash("Datos del estudiante actualizados.", "ok")
+                return redirect(url_for("pagina_historial", codigo=est["codigo"]))
+            except ErrorValidacion as e:
+                flash(str(e), "error")
+                codigo_http = 400
+        return render_template("editar_estudiante.html", est=est, v=valores), codigo_http
 
     # ---------- RF2: registrar asistencia ----------
     @app.route("/asistencia", methods=["GET", "POST"])
     def pagina_asistencia():
         conn = get_conn()
+        valores = {}
+        codigo_http = 200
         if request.method == "POST":
+            valores = _valores_formulario(("codigo", "fecha", "estado", "observacion"))
+            valores["sobrescribir"] = request.form.get("sobrescribir") == "on"
             try:
-                r = registro_asistencia.registrar_asistencia(
-                    conn,
-                    request.form.get("codigo"),
-                    request.form.get("fecha"),
-                    request.form.get("estado"),
-                    request.form.get("observacion", ""),
-                    sobrescribir=request.form.get("sobrescribir") == "on",
-                )
+                r = registro_asistencia.registrar_asistencia(conn, **valores)
                 flash(f"Asistencia {r['accion']}: {r['codigo']} - {r['fecha']} - {r['estado']}.", "ok")
+                return redirect(url_for("pagina_asistencia"))
             except (ErrorValidacion, ErrorNoEncontrado) as e:
                 flash(str(e), "error")
-            return redirect(url_for("pagina_asistencia"))
+                codigo_http = 400
         return render_template(
             "asistencia.html",
             lista=estudiantes.listar_estudiantes(conn),
             estados=config.ESTADOS_VALIDOS,
-            hoy=date.today().isoformat(),
-        )
+            v=valores,
+        ), codigo_http
 
     # ---------- RF3 + RF4: historial y porcentaje de un estudiante ----------
     @app.route("/historial/<codigo>")
@@ -92,9 +137,15 @@ def create_app(db_path=None):
         try:
             registros = historial.consultar_historial(conn, codigo, desde, hasta)
             resumen = calculo_porcentaje.calcular_porcentaje(conn, codigo, desde, hasta)
-        except (ErrorValidacion, ErrorNoEncontrado) as e:
+        except ErrorNoEncontrado as e:
             flash(str(e), "error")
             return redirect(url_for("pagina_estudiantes"))
+        except ErrorValidacion as e:
+            # filtro incorrecto: se avisa y se muestra el historial completo
+            flash(str(e), "error")
+            desde = hasta = ""
+            registros = historial.consultar_historial(conn, codigo)
+            resumen = calculo_porcentaje.calcular_porcentaje(conn, codigo)
         est = estudiantes.obtener_por_codigo(conn, codigo)
         return render_template("historial.html", est=est, registros=registros,
                                resumen=resumen, desde=desde, hasta=hasta)
@@ -112,7 +163,25 @@ def create_app(db_path=None):
     # ---------- RNF2: salud del sistema ----------
     @app.route("/salud")
     def salud():
-        info = disponibilidad.verificar_salud(get_conn())
+        try:
+            info = disponibilidad.verificar_salud(get_conn())
+        except sqlite3.Error:
+            info = {"estado": "error", "base_datos": False}
         return jsonify(info), (200 if info["estado"] == "ok" else 503)
+
+    # ---------- Errores generales (RNF3) ----------
+    @app.errorhandler(sqlite3.Error)
+    def error_base_datos(_e):
+        return render_template(
+            "error.html",
+            mensaje="No se pudo acceder a la base de datos. Intente de nuevo en unos segundos."), 503
+
+    @app.errorhandler(404)
+    def no_encontrado(_e):
+        return render_template("error.html", mensaje="La página solicitada no existe."), 404
+
+    @app.errorhandler(413)
+    def demasiado_grande(_e):
+        return render_template("error.html", mensaje="Los datos enviados son demasiado grandes."), 413
 
     return app

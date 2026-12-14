@@ -1,40 +1,36 @@
 """RF2: registrar asistencia.   *** MÓDULO 1 para el análisis de McCabe ***
 
 Funciones del módulo:
-  - validar_datos_asistencia(codigo, fecha, estado, hoy)
+  - validar_datos_asistencia(codigo, fecha, estado, observacion, hoy)
   - registrar_asistencia(conn, codigo, fecha, estado, observacion, sobrescribir, hoy)
 
-Se mantiene el flujo con decisiones explícitas (if / try-except) para que el
-grafo de flujo de control sea fácil de dibujar.
+Las validaciones de texto y de formato de fecha se delegan en validaciones.py
+(se cuentan como una llamada); las reglas propias de la asistencia están aquí.
 """
 from datetime import date
 
-from . import config
+from . import config, validaciones
 from .errores import ErrorNoEncontrado, ErrorValidacion
-from .estudiantes import normalizar_codigo, obtener_por_codigo
+from .estudiantes import obtener_por_codigo
 
 
-def validar_datos_asistencia(codigo, fecha, estado, hoy):
-    """Valida y normaliza los datos. Devuelve (codigo, fecha_iso, estado)."""
-    codigo = normalizar_codigo(codigo)
-    if not codigo:
-        raise ErrorValidacion("El código del estudiante es obligatorio.")
+def validar_datos_asistencia(codigo, fecha, estado, observacion, hoy):
+    """Valida y normaliza los datos. Devuelve (codigo, fecha_iso, estado, observacion)."""
+    codigo = validaciones.validar_codigo(codigo)
 
-    estado = (estado or "").strip().upper()
+    estado = str(estado or "").strip().upper()
     if estado not in config.ESTADOS_VALIDOS:
         raise ErrorValidacion(
-            "Estado inválido. Use: " + ", ".join(config.ESTADOS_VALIDOS) + "."
+            "Estado: debe ser uno de " + ", ".join(config.ESTADOS_VALIDOS) + "."
         )
 
-    try:
-        fecha_obj = date.fromisoformat(fecha)
-    except (TypeError, ValueError):
-        raise ErrorValidacion("La fecha debe tener formato AAAA-MM-DD.")
+    fecha_obj = validaciones.validar_fecha(
+        fecha, "Fecha", hoy, config.FECHA_MINIMA_ASISTENCIA)
+    if fecha_obj.weekday() not in config.HORARIO_ACADEMICO["dias"]:
+        raise ErrorValidacion("Fecha: ese día no es un día académico (no se registra asistencia).")
 
-    if fecha_obj > hoy:
-        raise ErrorValidacion("No se puede registrar asistencia en una fecha futura.")
-
-    return codigo, fecha_obj.isoformat(), estado
+    observacion = validaciones.validar_observacion(observacion)
+    return codigo, fecha_obj.isoformat(), estado, observacion
 
 
 def registrar_asistencia(conn, codigo, fecha, estado, observacion="",
@@ -48,13 +44,16 @@ def registrar_asistencia(conn, codigo, fecha, estado, observacion="",
     if hoy is None:
         hoy = date.today()
 
-    codigo, fecha_iso, estado = validar_datos_asistencia(codigo, fecha, estado, hoy)
+    codigo, fecha_iso, estado, observacion = validar_datos_asistencia(
+        codigo, fecha, estado, observacion, hoy)
 
     estudiante = obtener_por_codigo(conn, codigo)
     if estudiante is None:
         raise ErrorNoEncontrado(f"No existe el estudiante con código {codigo}.")
 
-    observacion = (observacion or "").strip()[:200]
+    nacimiento = estudiante["fecha_nacimiento"]
+    if nacimiento is not None and fecha_iso < nacimiento:
+        raise ErrorValidacion("Fecha: es anterior al nacimiento del estudiante.")
 
     existente = conn.execute(
         "SELECT id FROM asistencias WHERE estudiante_id = ? AND fecha = ?",

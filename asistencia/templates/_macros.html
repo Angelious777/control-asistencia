@@ -1,0 +1,21 @@
+{# Campo de formulario con ejemplo discreto (placeholder) y ayuda pequeña.
+   Los atributos HTML (pattern, min, max...) son solo una ayuda: el servidor valida siempre. #}
+{% macro campo(nombre, etiqueta, ejemplo="", ayuda="", tipo="text", valor="", requerido=True,
+               patron="", minlen=0, maxlen=0, minimo="", maximo="", solo_lectura=False) -%}
+<div class="campo">
+  <label for="{{ nombre }}">{{ etiqueta }}{% if not requerido %} <span class="opc">(opcional)</span>{% endif %}</label>
+  <input id="{{ nombre }}" name="{{ nombre }}" type="{{ tipo }}" value="{{ valor }}" autocomplete="off"
+    {%- if ejemplo and tipo in ('text', 'email', 'tel') %} placeholder="Ej: {{ ejemplo }}"{% endif %}
+    {%- if requerido %} required{% endif %}
+    {%- if patron %} pattern="{{ patron }}"{% endif %}
+    {%- if minlen %} minlength="{{ minlen }}"{% endif %}
+    {%- if maxlen %} maxlength="{{ maxlen }}"{% endif %}
+    {%- if minimo %} min="{{ minimo }}"{% endif %}
+    {%- if maximo %} max="{{ maximo }}"{% endif %}
+    {%- if solo_lectura %} readonly{% endif %}
+    {%- if ayuda %} title="{{ ayuda }}"{% endif %}>
+  {% if ayuda or (ejemplo and tipo not in ('text', 'email', 'tel')) -%}
+  <small class="ayuda">{{ ayuda }}{% if ejemplo and tipo not in ('text', 'email', 'tel') %} Ej: {{ ejemplo }}{% endif %}</small>
+  {%- endif %}
+</div>
+{%- endmacro %}
